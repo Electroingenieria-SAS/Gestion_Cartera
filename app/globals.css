@@ -279,8 +279,26 @@ a { color: inherit; text-decoration: none; }
 .sidebar-user .logout:hover { background: rgba(255,255,255,.12); }
 
 /* --- Cuerpo principal --- */
-.main { background: var(--gris-cl); display: flex; flex-direction: column; flex: 1; }
-.app-top { background: var(--blanco); border-bottom: 1px solid var(--borde); padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; }
+.main { background: var(--gris-cl); display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.app-top { background: var(--blanco); border-bottom: 1px solid var(--borde); padding: 22px 32px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+.app-top-titulo { flex: 1; min-width: 0; }
+
+/* --- Botón para ocultar/mostrar el menú lateral --- */
+.menu-toggle { display: grid; place-items: center; width: 38px; height: 38px; padding: 0; flex-shrink: 0; border-radius: 8px; border: 1px solid var(--borde); background: var(--blanco); color: var(--azul); cursor: pointer; }
+.menu-toggle:hover { background: var(--gris-cl); }
+
+/* Menú oculto en escritorio: queda una franja angosta solo con íconos. */
+.menu-oculto .sidebar { width: 68px; flex-basis: 68px; padding-left: 10px; padding-right: 10px; }
+.menu-oculto .sidebar-brand { justify-content: center; padding-left: 0; padding-right: 0; }
+.menu-oculto .sidebar-brand span,
+.menu-oculto .sidebar-section-label,
+.menu-oculto .sidebar-item > span:not(.sidebar-count),
+.menu-oculto .sidebar-user .user-meta,
+.menu-oculto .sidebar-user .avatar { display: none; }
+.menu-oculto .sidebar-item { justify-content: center; padding: 0; position: relative; }
+.menu-oculto .sidebar-count { position: absolute; top: 2px; right: 2px; min-width: 16px; padding: 1px 3px; font-size: 9px; }
+.menu-oculto .sidebar-user { justify-content: center; padding-left: 0; padding-right: 0; }
+.menu-oculto .sidebar-user .logout { margin-left: 0; }
 .app-title { font-size: 22px; color: var(--azul); font-weight: 800; }
 .app-date { color: var(--texto-suave); font-size: 14px; margin-top: 2px; }
 
@@ -577,6 +595,8 @@ table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; table-la
   .sidebar-item { flex: 0 0 auto; min-height: 36px; padding: 0 10px; font-size: 12px; }
   .sidebar-item span { white-space: nowrap; }
   .sidebar-user { display: none; }
-  .app-top { padding: 14px 16px; }
+  .app-top { padding: 14px 16px; flex-wrap: nowrap; }
+  /* En celular el menú es una barra superior: ocultarlo la quita por completo. */
+  .menu-oculto .sidebar { display: none; }
   .etapas-resumen { grid-template-columns: 1fr; }
 }

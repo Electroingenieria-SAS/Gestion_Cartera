@@ -20,6 +20,8 @@ import {
   History,
   Gavel,
   LogOut,
+  PanelLeftClose,
+  PanelLeftOpen,
 } from "lucide-react";
 
 const ROLES = {
@@ -34,6 +36,9 @@ const CARTERA = ["auxiliar", "supervisor", "consulta"];
 
 // Menú principal. Cada ítem define qué roles lo ven.
 // El rol 'juridico' SOLO ve su bandeja de cobro jurídico.
+// Preferencia del menú lateral (oculto/visible), guardada en este navegador.
+const CLAVE_MENU = "menu-lateral-oculto";
+
 const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", roles: CARTERA },
   { id: "cargar", label: "Cargar", icon: Upload, href: "/cargar", roles: CARTERA },
@@ -54,6 +59,18 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
   const [cargando, setCargando] = useState(true);
   const [perfil, setPerfil] = useState(null);
   const [alertas, setAlertas] = useState(0);
+  const [menuOculto, setMenuOculto] = useState(false);
+
+  useEffect(() => {
+    try { setMenuOculto(localStorage.getItem(CLAVE_MENU) === "1"); } catch {}
+  }, []);
+
+  function alternarMenu() {
+    setMenuOculto((v) => {
+      try { localStorage.setItem(CLAVE_MENU, v ? "0" : "1"); } catch {}
+      return !v;
+    });
+  }
 
   useEffect(() => {
     let activo = true;
@@ -101,7 +118,7 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
   const esJuridico = perfil.rol === "juridico";
 
   return (
-    <div className="app-shell">
+    <div className={`app-shell ${menuOculto ? "menu-oculto" : ""}`}>
       <aside className="sidebar">
         <Link href="/dashboard" className="sidebar-brand" aria-label="Inicio">
           <Image src="/simbolo-ei.png" alt="ei" width={27} height={39} priority />
@@ -115,6 +132,7 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
               <Link
                 key={item.id}
                 href={item.href}
+                title={item.label}
                 className={`sidebar-item ${active === item.id ? "on" : ""}`}
               >
                 <Icon size={17} strokeWidth={2} />
@@ -140,7 +158,17 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
 
       <div className="main">
         <header className="app-top">
-          <div>
+          <button
+            type="button"
+            className="menu-toggle"
+            onClick={alternarMenu}
+            title={menuOculto ? "Mostrar menú" : "Ocultar menú"}
+            aria-label={menuOculto ? "Mostrar menú" : "Ocultar menú"}
+            aria-expanded={!menuOculto}
+          >
+            {menuOculto ? <PanelLeftOpen size={20} strokeWidth={2} /> : <PanelLeftClose size={20} strokeWidth={2} />}
+          </button>
+          <div className="app-top-titulo">
             <h1 className="app-title">{titulo}</h1>
             <p className="app-date">{subtitulo}</p>
           </div>
