@@ -37,7 +37,7 @@ create policy "jadj_sel" on public.juridico_adjuntos
   for select to authenticated
   using (public.mi_rol() in ('auxiliar','supervisor','juridico'));
 
--- 3. ENVIAR a jurídico (transaccional). Los soportes son opcionales.
+-- 3. ENVIAR a jurídico (transaccional). Exige al menos 1 soporte.
 --    El usuario se resuelve del token de sesión; el navegador NO lo envía.
 --    p_adjuntos es un arreglo JSON: [{ ruta, nombre, tipo, tamano }, ...]
 create or replace function public.enviar_a_juridico(
@@ -62,9 +62,11 @@ begin
     raise exception 'No autorizado para enviar a cobro jurídico.';
   end if;
 
-  -- Soportes opcionales: si no llegan, se trata como lista vacía.
-  if p_adjuntos is null or jsonb_typeof(p_adjuntos) <> 'array' then
-    p_adjuntos := '[]'::jsonb;
+  -- Los soportes son obligatorios (regla de negocio, confirmada 2026-11-30).
+  if p_adjuntos is null
+     or jsonb_typeof(p_adjuntos) <> 'array'
+     or jsonb_array_length(p_adjuntos) < 1 then
+    raise exception 'Debes adjuntar al menos un soporte.';
   end if;
 
   select nombre into v_nombre from public.profiles where id = auth.uid();

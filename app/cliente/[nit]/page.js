@@ -451,14 +451,14 @@ export default function FichaCliente() {
 
           {modalJur === "enviar" && (
             <label className="field" style={{ marginTop: 10 }}>
-              <span>Soportes del cobro (opcional · máx. {JURIDICO_MAX_ARCHIVOS} · {JURIDICO_MAX_MB} MB c/u)</span>
+              <span>Soportes del cobro (obligatorio, mínimo 1 · máx. {JURIDICO_MAX_ARCHIVOS} · {JURIDICO_MAX_MB} MB c/u)</span>
               <input
                 type="file"
                 multiple
                 accept=".pdf,.png,.jpg,.jpeg,.webp,.doc,.docx,.xls,.xlsx"
                 onChange={(e) => {
                   const files = Array.from(e.target.files || []);
-                  const val = validarSoportesJuridicos(files);
+                  const val = validarSoportesJuridicos(files, { exigirMinimo: false });
                   if (!val.ok) { setAviso({ tipo: "error", txt: val.error }); e.target.value = ""; setArchivosJur([]); return; }
                   setAviso(null); setArchivosJur(files);
                 }}
@@ -474,7 +474,7 @@ export default function FichaCliente() {
           <div style={{ display: "flex", gap: 8, marginTop: 12 }}>
             <button
               onClick={confirmarJuridico}
-              disabled={guardandoJur}
+              disabled={guardandoJur || (modalJur === "enviar" && archivosJur.length === 0)}
               style={{
                 background: "#d23b3b", color: "#fff", border: "none", borderRadius: 8,
                 padding: "8px 16px", fontSize: 13, fontWeight: 700, cursor: "pointer",

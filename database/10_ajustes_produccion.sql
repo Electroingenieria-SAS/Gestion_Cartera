@@ -26,10 +26,9 @@ begin
   end if;
 end $$;
 
--- 4. Permisos del rol 'juridico' tal como están HOY en producción.
---    Difieren de 04_seguridad_roles.sql: jurídico también puede registrar y
+-- 4. Permisos del rol 'juridico' (decisión de negocio confirmada 2026-11-30).
+--    Amplían 04_seguridad_roles.sql: jurídico también puede registrar y
 --    editar gestiones y acuerdos, y editar clientes.
---    PENDIENTE DE DECISIÓN de negocio: confirmar si jurídico debe tener estos permisos.
 drop policy if exists "gestiones_ins" on public.gestiones;
 drop policy if exists "gestiones_upd" on public.gestiones;
 create policy "gestiones_ins" on public.gestiones for insert to authenticated
