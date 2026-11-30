@@ -1,0 +1,54 @@
+/* Barra de filtros de la página Evolución (rango de fechas). */
+
+.barra {
+  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--r-lg);
+  padding: var(--sp-3) var(--sp-4); box-shadow: var(--sh-1); margin-bottom: var(--sp-4);
+}
+
+/* Rangos rápidos: control segmentado */
+.rapidos {
+  display: inline-flex; gap: 2px; padding: 3px;
+  background: var(--gris-cl); border: 1px solid var(--borde); border-radius: var(--r-md);
+}
+.chip {
+  height: 34px; padding: 0 14px; border: 0; border-radius: var(--r-sm);
+  background: transparent; color: var(--texto-suave);
+  font: inherit; font-size: 13px; font-weight: 600; cursor: pointer; white-space: nowrap;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease;
+}
+.chip:hover { color: var(--azul); }
+.chip:focus-visible { outline: none; box-shadow: var(--focus); }
+.chipOn {
+  background: var(--blanco); color: var(--azul);
+  box-shadow: 0 1px 2px rgba(15, 27, 51, .08), 0 0 0 1px var(--borde);
+}
+
+/* Rango de fechas: dos campos dentro de un solo control */
+.rango {
+  display: inline-flex; align-items: center; height: 42px;
+  border: 1px solid var(--borde); border-radius: var(--r-md); background: var(--blanco);
+  transition: border-color .15s ease, box-shadow .15s ease;
+}
+.rango:focus-within { border-color: var(--azul); box-shadow: var(--focus); }
+.icono { color: var(--azul); margin-left: 12px; flex-shrink: 0; }
+.flecha { color: var(--texto-suave); flex-shrink: 0; }
+
+/* La fecha se muestra con texto propio; el input nativo queda encima,
+   invisible, para abrir el calendario del navegador al hacer clic. */
+.fecha {
+  position: relative; display: grid; padding: 0 12px; height: 100%;
+  align-content: center; cursor: pointer; border-radius: var(--r-md);
+}
+.fecha:hover { background: var(--gris-cl); }
+.fechaEtiqueta { font-size: 10px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--texto-suave); line-height: 1.2; }
+.fechaValor { font-size: 14px; font-weight: 700; color: var(--texto); line-height: 1.25; white-space: nowrap; }
+.fecha input {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; border: 0; cursor: pointer; font: inherit;
+}
+.fecha input::-webkit-calendar-picker-indicator {
+  position: absolute; inset: 0; width: 100%; height: 100%; cursor: pointer;
+}
+
+.espacio { flex: 1; }
