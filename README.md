@@ -53,7 +53,8 @@ en la base de datos (RLS), no solo en el front:
   acuerdos, enviar correos).
 - **supervisor** — todo lo del auxiliar, más acceso a la trazabilidad.
 - **consulta** — solo lectura.
-- **juridico** — bandeja de solo lectura con los clientes en cobro jurídico.
+- **juridico** — bandeja con los clientes en cobro jurídico; puede registrar
+  gestiones y acuerdos, editar clientes y devolver clientes a cartera.
 
 ---
 
@@ -111,7 +112,7 @@ idempotentes (se pueden correr varias veces):
 | `05_auditoria.sql` | Trazabilidad automática por triggers |
 | `06_juridico.sql` | Marca de cobro jurídico e historial |
 | `07_recaudo_medicion.sql` | Medición de recaudo entre cargas y `v_tasas_recaudo` |
-| `08_juridico_soportes.sql` | Soportes del traslado a jurídico (opcionales) |
+| `08_juridico_soportes.sql` | Soportes del traslado a jurídico (obligatorios, mínimo 1) |
 | `09_acuerdos_seguimiento.sql` | Creador/cierre de acuerdos, historial y `v_cumplimiento_acuerdos` |
 | `10_ajustes_produccion.sql` | Columnas extra, permisos actuales del rol jurídico y bucket de Storage |
 | `11_cerrar_acceso_anonimo.sql` | Sin acceso anónimo a vistas y funciones |
