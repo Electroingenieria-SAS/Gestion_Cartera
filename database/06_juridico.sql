@@ -19,7 +19,7 @@ create table if not exists public.juridico_historial (
   usuario_nombre  text,
   creado_en       timestamptz not null default now()
 );
-create index if not exists idx_jh_cliente on public.juridico_historial(cliente_nit);
+create index if not exists idx_juridico_hist_nit on public.juridico_historial(cliente_nit);
 
 -- 3. Seguridad (RLS): leer autenticados; insertar solo roles de gestión.
 --    Sin políticas de update/delete => historial inmutable.
