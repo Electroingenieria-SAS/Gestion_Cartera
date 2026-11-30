@@ -97,6 +97,24 @@ El archivo `.env.example` lista las variables necesarias como referencia.
 
 ## Base de datos
 
-Los scripts SQL versionados están en la carpeta `database/` (perfiles y roles,
-cartera, gestiones, seguridad/RLS, auditoría y cobro jurídico). Sirven para
-recrear la estructura de la base desde cero.
+Los scripts SQL versionados están en la carpeta `database/` y reflejan la
+estructura real de producción (verificado contra Supabase el 2026-11-30).
+Se ejecutan en orden numérico en el SQL Editor de Supabase; todos son
+idempotentes (se pueden correr varias veces):
+
+| Archivo | Contenido |
+| --- | --- |
+| `01_perfiles_y_roles.sql` | Perfiles, roles y alta automática de usuarios |
+| `02_cartera.sql` | Cargas diarias, documentos de cartera y clientes |
+| `03_gestiones_acuerdos.sql` | Gestiones y acuerdos de pago |
+| `04_seguridad_roles.sql` | RLS por rol y función `mi_rol()` |
+| `05_auditoria.sql` | Trazabilidad automática por triggers |
+| `06_juridico.sql` | Marca de cobro jurídico e historial |
+| `07_recaudo_medicion.sql` | Medición de recaudo entre cargas y `v_tasas_recaudo` |
+| `08_juridico_soportes.sql` | Soportes del traslado a jurídico (opcionales) |
+| `09_acuerdos_seguimiento.sql` | Creador/cierre de acuerdos, historial y `v_cumplimiento_acuerdos` |
+| `10_ajustes_produccion.sql` | Columnas extra, permisos actuales del rol jurídico y bucket de Storage |
+| `11_cerrar_acceso_anonimo.sql` | Sin acceso anónimo a vistas y funciones |
+
+Única diferencia conocida: en producción `clientes.cobro_juridico` admite nulos
+(hoy no hay ninguno); en estos scripts es `not null`.
