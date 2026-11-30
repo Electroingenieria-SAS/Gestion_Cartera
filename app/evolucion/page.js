@@ -8,7 +8,8 @@ import { getPerfil } from "../../lib/auth";
 import { millones, num, pct } from "../../lib/format";
 import { inicioSemana, etiquetaSemana } from "../../lib/recaudo";
 import { exportarExcelEstilizado, hoyISO } from "../../lib/exportar";
-import { ArrowDown, ArrowUp } from "lucide-react";
+import { ArrowDown, ArrowUp, ArrowRight, CalendarDays } from "lucide-react";
+import css from "./evolucion.module.css";
 import {
   LineChart, Line, BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer,
   CartesianGrid, Legend,
@@ -36,12 +37,42 @@ const S = {
   label: { fontSize: 12, fontWeight: 600, color: "var(--texto-suave)" },
   bigNum: (color = "var(--texto)") => ({ fontSize: 26, fontWeight: 800, color, marginTop: "var(--sp-1)" }),
   sub: { fontSize: 12, color: "var(--texto-suave)", marginTop: "var(--sp-1)" },
-  toolbar: { display: "flex", alignItems: "flex-end", gap: 12, flexWrap: "wrap", marginBottom: "var(--sp-4)" },
 };
 
 const fechaCorta = (d) => new Date(d).toLocaleDateString("es-CO", { day: "numeric", month: "short", timeZone: "America/Bogota" });
 const fechaLarga = (d) => new Date(d).toLocaleDateString("es-CO", { day: "numeric", month: "long", year: "numeric", timeZone: "America/Bogota" });
 const diaISO = (d) => new Date(d).toLocaleDateString("en-CA", { timeZone: "America/Bogota" }); // YYYY-MM-DD
+const fechaCampo = (iso) => iso
+  ? new Date(iso + "T12:00:00").toLocaleDateString("es-CO", { day: "numeric", month: "short", year: "numeric" }).replace(".", "")
+  : "—";
+
+// Rangos rápidos. Cada uno devuelve [desde, hasta] en YYYY-MM-DD.
+function restarDias(iso, n) {
+  const d = new Date(iso + "T12:00:00");
+  d.setDate(d.getDate() - n);
+  return d.toLocaleDateString("en-CA");
+}
+const RANGOS = [
+  { id: "inicio", label: "Desde el inicio", calc: (hoy, primera) => [primera, hoy] },
+  { id: "mes", label: "Este mes", calc: (hoy) => [hoy.slice(0, 8) + "01", hoy] },
+  { id: "30", label: "Últimos 30 días", calc: (hoy) => [restarDias(hoy, 29), hoy] },
+  { id: "90", label: "Últimos 90 días", calc: (hoy) => [restarDias(hoy, 89), hoy] },
+];
+
+// Campo de fecha con texto legible; el input nativo (invisible) abre el calendario.
+function CampoFecha({ etiqueta, valor, min, max, onChange }) {
+  return (
+    <label className={css.fecha}>
+      <span className={css.fechaEtiqueta}>{etiqueta}</span>
+      <span className={css.fechaValor}>{fechaCampo(valor)}</span>
+      <input
+        type="date" value={valor} min={min} max={max} aria-label={etiqueta}
+        onChange={(e) => e.target.value && onChange(e.target.value)}
+        onClick={(e) => { try { e.currentTarget.showPicker?.(); } catch {} }}
+      />
+    </label>
+  );
+}
 
 // Supabase devuelve como máximo 1000 filas por consulta: se pagina.
 async function todas(consulta) {
@@ -265,22 +296,32 @@ export default function Evolucion() {
 
   const rangoValido = desde && hasta && desde <= hasta;
   const { primera, ultima } = vista || {};
+  const hoy = diaISO(new Date());
+  const primeraDia = base.cargas[0].dia;
 
   return shell(
     <>
-      <div style={S.toolbar}>
-        <label className="field">
-          <span style={S.label}>Desde</span>
-          <input type="date" value={desde} min={base.cargas[0].dia} max={hasta} onChange={(e) => setDesde(e.target.value)} />
-        </label>
-        <label className="field">
-          <span style={S.label}>Hasta</span>
-          <input type="date" value={hasta} min={desde} onChange={(e) => setHasta(e.target.value)} />
-        </label>
-        <button className="btn-ghost-light" onClick={() => { setDesde(base.cargas[0].dia); setHasta(diaISO(new Date())); }}>
-          Desde la primera carga
-        </button>
-        <span style={{ flex: 1 }} />
+      <div className={css.barra}>
+        <div className={css.rapidos} role="group" aria-label="Rangos rápidos">
+          {RANGOS.map((r) => {
+            const [d, h] = r.calc(hoy, primeraDia);
+            const on = desde === d && hasta === h;
+            return (
+              <button key={r.id} type="button" aria-pressed={on}
+                className={`${css.chip} ${on ? css.chipOn : ""}`}
+                onClick={() => { setDesde(d); setHasta(h); }}>
+                {r.label}
+              </button>
+            );
+          })}
+        </div>
+        <div className={css.rango}>
+          <CalendarDays size={17} className={css.icono} />
+          <CampoFecha etiqueta="Desde" valor={desde} min={primeraDia} max={hasta} onChange={setDesde} />
+          <ArrowRight size={14} className={css.flecha} />
+          <CampoFecha etiqueta="Hasta" valor={hasta} min={desde} max={hoy} onChange={setHasta} />
+        </div>
+        <span className={css.espacio} />
         <button className="btn btn-primary" onClick={exportar} disabled={!primera || !actividad || exportando}>
           {exportando ? "Exportando…" : "Exportar a Excel"}
         </button>
