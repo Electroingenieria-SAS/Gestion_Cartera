@@ -7,6 +7,7 @@ import { getCargaActual } from "../../lib/cartera";
 import { supabase } from "../../lib/supabase";
 import { getPerfil, esSoloLectura } from "../../lib/auth";
 import { pesos, num } from "../../lib/format";
+import { esVencida } from "../../lib/categorias";
 
 const TIPOS = ["Correo físico (carta)", "Correo", "WhatsApp", "Llamada", "Gestión interna", "Conciliación", "Visita"];
 const RESULTADOS = ["En espera", "Contactado", "No contesta", "Requiere seguimiento"];
@@ -48,7 +49,7 @@ export default function GestionMasiva() {
         const k = d.nit;
         if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, ciudad: d.ciudad, vendedor: d.vendedor, total: 0, vencido: 0 };
         cli[k].total += Number(d.saldo) || 0;
-        if (d.categoria && d.categoria !== "Vigente") cli[k].vencido += Number(d.saldo) || 0;
+        if (esVencida(d.categoria)) cli[k].vencido += Number(d.saldo) || 0;
       }
 
       const lista = Object.values(cli).sort((a, b) => b.vencido - a.vencido);

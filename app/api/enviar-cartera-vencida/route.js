@@ -63,6 +63,7 @@ export async function GET(request) {
       .select("nit, nombre_cliente, ciudad, vendedor, saldo, categoria, dias_vencidos")
       .eq("carga_id", carga.id)
       .neq("categoria", "Vigente")
+      .neq("categoria", "Al Día")
       .range(from, from + 999);
     if (!data || data.length === 0) break;
     docs.push(...data);

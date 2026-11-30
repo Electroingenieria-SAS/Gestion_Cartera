@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { verificarAuth } from "../../../lib/apiAuth";
+import { esVencida } from "../../../lib/categorias";
 
 // =========================================================
 //  /api/enviar-alertas
@@ -59,7 +60,7 @@ export async function GET(request) {
     const k = d.nit;
     if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, dias: 0, vencido: 0 };
     if ((Number(d.saldo) || 0) > 0) cli[k].dias = Math.max(cli[k].dias, parseInt(d.dias_vencidos) || 0);
-    if (d.categoria && d.categoria !== "Vigente") cli[k].vencido += Number(d.saldo) || 0;
+    if (esVencida(d.categoria)) cli[k].vencido += Number(d.saldo) || 0;
   }
 
   const { data: gest } = await sb.from("gestiones").select("cliente_nit, fecha");

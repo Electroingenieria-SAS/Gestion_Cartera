@@ -8,6 +8,7 @@ import { supabase } from "../../lib/supabase";
 import { getPerfil, esSoloLectura } from "../../lib/auth";
 import { millones, num, pct } from "../../lib/format";
 import { calcularRecaudoUltimo } from "../../lib/recaudo";
+import { esVencida } from "../../lib/categorias";
 
 const COLUMNAS_REQUERIDAS = [
   "Cliente",
@@ -102,10 +103,10 @@ export default function Cargar() {
       setMensaje("Calculando indicadores…");
       const total = docs.reduce((s, d) => s + d.saldo, 0);
       const vigente = docs.filter((d) => d.categoria === "Vigente").reduce((s, d) => s + d.saldo, 0);
-      const vencida = total - vigente;
+      const vencida = docs.filter((d) => esVencida(d.categoria)).reduce((s, d) => s + d.saldo, 0);
       const nits = new Set(docs.map((d) => d.nit));
       const nitsMora = new Set(
-        docs.filter((d) => d.categoria && d.categoria !== "Vigente" && d.saldo > 0).map((d) => d.nit)
+        docs.filter((d) => esVencida(d.categoria) && d.saldo > 0).map((d) => d.nit)
       );
       const nitsRiesgo = new Set(docs.filter((d) => d.categoria === "Vencido 91 >").map((d) => d.nit));
 

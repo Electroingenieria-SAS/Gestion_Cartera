@@ -1,5 +1,6 @@
 import nodemailer from "nodemailer";
 import { verificarAuth } from "../../../lib/apiAuth";
+import { esVencida } from "../../../lib/categorias";
 
 // =========================================================
 //  /api/notificar-juridico
@@ -84,7 +85,7 @@ export async function POST(request) {
       if (saldo <= 0) continue; // regla: facturas pagadas no cuentan
       docs++;
       total += saldo;
-      if (d.categoria && d.categoria !== "Vigente") vencido += saldo;
+      if (esVencida(d.categoria)) vencido += saldo;
       dias = Math.max(dias, parseInt(d.dias_vencidos) || 0);
     }
   }
