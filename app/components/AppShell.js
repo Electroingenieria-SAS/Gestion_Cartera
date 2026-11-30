@@ -22,6 +22,7 @@ import {
   LogOut,
   PanelLeftClose,
   PanelLeftOpen,
+  LineChart,
 } from "lucide-react";
 
 const ROLES = {
@@ -49,6 +50,7 @@ const NAV = [
   { id: "clientes", label: "Clientes", icon: Users, href: "/clientes", roles: CARTERA },
   { id: "acuerdos", label: "Acuerdos", icon: Handshake, href: "/acuerdos", roles: CARTERA },
   { id: "juridico", label: "Cobro jurídico", icon: Gavel, href: "/juridico", roles: ["supervisor", "juridico"] },
+  { id: "evolucion", label: "Evolución", icon: LineChart, href: "/evolucion", roles: ["supervisor"] },
   { id: "alertas", label: "Alertas", icon: Bell, href: "/alertas", roles: CARTERA },
   { id: "auditoria", label: "Trazabilidad", icon: History, href: "/auditoria", roles: CARTERA },
 ];
