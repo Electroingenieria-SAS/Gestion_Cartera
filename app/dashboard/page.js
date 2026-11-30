@@ -12,7 +12,7 @@ import {
   PieChart, Pie, Cell, BarChart, Bar, XAxis, YAxis, Tooltip,
   ResponsiveContainer, LineChart, Line, CartesianGrid, Legend,
 } from "recharts";
-import { LayoutDashboard, ArrowRight, ArrowUp, ArrowDown } from "lucide-react";
+import { LayoutDashboard, ArrowUp, ArrowDown } from "lucide-react";
 import { esVencida } from "../../lib/categorias";
 
 const ORDEN = ["Vigente", "Vencido 1 a 30", "Vencido 31 a 60", "Vencido 61 a 90", "Vencido 91 >"];
@@ -30,15 +30,11 @@ const DONUT_COL = { vigente: "#15a36b", vencida: "#ddbc00", dificil: "#d23b3b" }
 const S = {
   panel: { background: "var(--blanco)", border: "1px solid var(--borde)", borderRadius: "var(--r-lg)", padding: "var(--sp-5)", boxShadow: "var(--sh-1)" },
   h3: { fontSize: 15, fontWeight: 700, color: "var(--texto)", marginBottom: "var(--sp-4)" },
-  kpiRow: { display: "grid", gridTemplateColumns: "repeat(5, 1fr)", gap: "var(--sp-3)" },
   // El color es semántico y va en el número (bigNum); la tarjeta queda limpia, solo borde.
   kpiCard: (color) => ({
     background: "var(--blanco)", border: "1px solid var(--borde)", borderRadius: "var(--r-md)",
     padding: "var(--sp-4)",
   }),
-  grid3: { display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "var(--sp-4)", marginTop: "var(--sp-4)" },
-  grid2: { display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--sp-4)", marginTop: "var(--sp-4)" },
-  gridSide: { display: "grid", gridTemplateColumns: "280px 1fr", gap: "var(--sp-4)", marginTop: "var(--sp-4)" },
   label: { fontSize: 12, fontWeight: 600, color: "var(--texto-suave)" },
   bigNum: (color) => ({ fontSize: 28, fontWeight: 800, color, marginTop: "var(--sp-1)" }),
   sub: { fontSize: 12, color: "var(--texto-suave)", marginTop: "var(--sp-1)" },
@@ -195,17 +191,10 @@ export default function Dashboard() {
 
     contenido = (
       <>
-        <BannerCompromisos />
-
-        {numAlertas > 0 && (
-          <Link href="/alertas" className="alert-banner">
-            <span>Tienes <b>{numAlertas}</b> alertas que requieren atención</span>
-            <span className="alert-banner-cta">Ver alertas <ArrowRight size={15} style={{ verticalAlign: "-2px" }} /></span>
-          </Link>
-        )}
+        <BannerCompromisos alertas={numAlertas} />
 
         {/* ── KPIs principales (5 cards) ── */}
-        <div style={S.kpiRow}>
+        <div className="dash-kpis">
           <div style={S.kpiCard("var(--azul)")}>
             <div style={S.label}>Cartera Total</div>
             <div style={S.bigNum("var(--texto)")}>{millones(k.total)}</div>
@@ -273,7 +262,7 @@ export default function Dashboard() {
 
         {/* ── Fila de 3 gráficos ── */}
         {mounted && (
-          <div style={S.grid3}>
+          <div className="dash-grid3">
             {/* 1. Distribución por días de mora */}
             <div style={S.panel}>
               <h3 style={S.h3}>Distribución por días de mora</h3>
@@ -336,7 +325,7 @@ export default function Dashboard() {
         )}
 
         {/* ── Indicadores clave + Estado por cliente ── */}
-        <div style={S.gridSide}>
+        <div className="dash-side">
           {/* Sidebar: Indicadores clave */}
           <div style={S.panel}>
             <h3 style={S.h3}>Indicadores clave</h3>
@@ -411,7 +400,7 @@ export default function Dashboard() {
         </div>
 
         {/* ── Top 10 difícil cobro + Tendencia ── */}
-        <div style={S.grid2}>
+        <div className="dash-grid2">
           {/* Top 10 clientes por cartera difícil cobro */}
           <div style={{ ...S.panel, padding: 0, overflow: "hidden" }}>
             <h3 style={{ ...S.h3, padding: "18px 22px 0" }}>Top 10 clientes — cartera difícil cobro</h3>

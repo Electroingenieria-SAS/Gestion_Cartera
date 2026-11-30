@@ -600,3 +600,56 @@ table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; table-la
   .menu-oculto .sidebar { display: none; }
   .etapas-resumen { grid-template-columns: 1fr; }
 }
+
+/* ---------- Cartera: vista agrupada, orden y "sin resultados" ---------- */
+.resumen-filtro { align-items: center; flex-wrap: wrap; }
+.segmentado { margin-left: auto; display: inline-flex; border: 1px solid var(--borde); border-radius: var(--r-sm); overflow: hidden; }
+.segmentado button { border: 0; background: var(--blanco); color: var(--texto-suave); font-weight: 700; font-size: 13px; padding: 7px 14px; cursor: pointer; }
+.segmentado button.on { background: var(--azul); color: #fff; }
+.th-orden { border: 0; background: none; padding: 0; font: inherit; color: inherit; cursor: pointer; }
+.th-orden:hover { color: var(--azul); }
+.orden-flecha { color: var(--azul); }
+.fila-grupo td { background: var(--blanco); }
+.grupo-flecha { display: inline-block; width: 14px; color: var(--texto-suave); }
+.fila-anidada td { background: var(--gris-cl); font-size: 12px; }
+.fila-anidada td:nth-child(2) { padding-left: 24px; }
+.sin-resultados {
+  background: var(--blanco); border: 1px dashed var(--borde); border-radius: var(--radio);
+  padding: 28px; text-align: center; color: var(--texto-suave);
+}
+.sin-resultados p { margin-bottom: 12px; }
+
+/* ---------- Dashboard: franja única de avisos ---------- */
+.franja-avisos {
+  border: 1px solid var(--franja-borde); border-left: 5px solid var(--franja-color);
+  background: var(--franja-fondo); border-radius: var(--radio); padding: 10px 16px; margin-bottom: 16px;
+}
+.franja-fila { display: flex; align-items: center; gap: 10px 18px; flex-wrap: wrap; font-size: 13.5px; color: var(--texto-suave); }
+.franja-fila b { color: var(--texto); }
+.franja-dato { display: inline-flex; align-items: center; gap: 6px; }
+.franja-dato .num { font-weight: 800; }
+.franja-links { margin-left: auto; display: inline-flex; gap: 14px; }
+.franja-links a { color: var(--franja-color); font-weight: 700; text-decoration: none; white-space: nowrap; display: inline-flex; align-items: center; gap: 4px; }
+.franja-links a:hover { text-decoration: underline; }
+.franja-chips { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 8px; }
+.franja-chip {
+  background: #fff; border: 1px solid var(--franja-borde); border-radius: 8px; padding: 4px 10px;
+  font-size: 12px; text-decoration: none; color: var(--texto); display: inline-flex; gap: 8px; align-items: center;
+}
+.franja-chip b { max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+/* Grillas del Dashboard (antes inline; como clases se adaptan a tablet) */
+.dash-kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: var(--sp-3); }
+.dash-grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-4); }
+.dash-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-4); }
+.dash-side { display: grid; grid-template-columns: 280px 1fr; gap: var(--sp-4); margin-top: var(--sp-4); }
+/* La tabla de Cartera hace scroll horizontal en vez de aplastar columnas */
+table.tabla-cartera { min-width: 900px; }
+@media (max-width: 1100px) {
+  .dash-kpis { grid-template-columns: repeat(3, 1fr); }
+  .dash-grid3 { grid-template-columns: 1fr 1fr; }
+}
+@media (max-width: 920px) {
+  .dash-kpis { grid-template-columns: repeat(2, 1fr); }
+  .dash-grid3, .dash-grid2, .dash-side { grid-template-columns: 1fr; }
+}
