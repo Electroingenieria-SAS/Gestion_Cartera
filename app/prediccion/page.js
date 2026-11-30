@@ -9,6 +9,7 @@ import { calcularProbabilidad } from "../../lib/prediccion";
 import { pesos, num } from "../../lib/format";
 import { etapaCobranza, ETAPAS_ORDEN } from "../../lib/etapas";
 import { Target } from "lucide-react";
+import { esVencida } from "../../lib/categorias";
 
 export default function Prediccion() {
   const [estado, setEstado] = useState("cargando");
@@ -28,7 +29,7 @@ export default function Prediccion() {
         if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, total: 0, vencido: 0, dias: 0 };
         const s = Number(d.saldo) || 0;
         cli[k].total += s;
-        if (d.categoria && d.categoria !== "Vigente") cli[k].vencido += s;
+        if (esVencida(d.categoria)) cli[k].vencido += s;
         if (s > 0) cli[k].dias = Math.max(cli[k].dias, parseInt(d.dias_vencidos) || 0);
       }
 

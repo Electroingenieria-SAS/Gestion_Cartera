@@ -13,6 +13,7 @@ import {
   ResponsiveContainer, LineChart, Line, CartesianGrid, Legend,
 } from "recharts";
 import { LayoutDashboard, ArrowRight, ArrowUp, ArrowDown } from "lucide-react";
+import { esVencida } from "../../lib/categorias";
 
 const ORDEN = ["Vigente", "Vencido 1 a 30", "Vencido 31 a 60", "Vencido 61 a 90", "Vencido 91 >"];
 const ETI = {
@@ -97,7 +98,7 @@ export default function Dashboard() {
 
   const data = useMemo(() => {
     const cMap = {};
-    let total = 0, vigente = 0, dificil = 0;
+    let total = 0, vigente = 0, vencida = 0, dificil = 0;
     const segMap = Object.fromEntries(ORDEN.map((c) => [c, 0]));
     const vMap = {};
 
@@ -105,9 +106,10 @@ export default function Dashboard() {
       const s = Number(d.saldo) || 0;
       total += s;
       if (d.categoria === "Vigente") vigente += s;
+      if (esVencida(d.categoria)) vencida += s;
       if (d.categoria === "Vencido 91 >") dificil += s;
       if (segMap[d.categoria] != null) segMap[d.categoria] += s;
-      if (d.categoria && d.categoria !== "Vigente") {
+      if (esVencida(d.categoria)) {
         const kv = d.vendedor || "Sin vendedor";
         vMap[kv] = (vMap[kv] || 0) + s;
       }
@@ -119,14 +121,13 @@ export default function Dashboard() {
       };
       const c = cMap[k];
       c.total += s;
-      if (d.categoria && d.categoria !== "Vigente") c.vencido += s;
+      if (esVencida(d.categoria)) c.vencido += s;
       if (c.buckets[d.categoria] != null) c.buckets[d.categoria] += s;
       // Solo cuentan para la mora las facturas con saldo pendiente (no las ya pagadas).
       if (s > 0) c.dias = Math.max(c.dias, parseInt(d.dias_vencidos) || 0);
     }
 
     const clientes = Object.values(cMap);
-    const vencida = total - vigente;
 
     const kpis = {
       total, vigente, vencida,

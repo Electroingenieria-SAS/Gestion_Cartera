@@ -5,6 +5,7 @@ import Link from "next/link";
 import AppShell from "../components/AppShell";
 import { getCargaActual } from "../../lib/cartera";
 import { pesos, num } from "../../lib/format";
+import { esVencida } from "../../lib/categorias";
 
 export default function Clientes() {
   const [estado, setEstado] = useState("cargando");
@@ -21,7 +22,7 @@ export default function Clientes() {
         if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, ciudad: d.ciudad, vendedor: d.vendedor, total: 0, vencido: 0 };
         const s = Number(d.saldo) || 0;
         cli[k].total += s;
-        if (d.categoria && d.categoria !== "Vigente") cli[k].vencido += s;
+        if (esVencida(d.categoria)) cli[k].vencido += s;
       }
       setClientes(Object.values(cli).sort((a, b) => b.total - a.total));
       setEstado("ok");

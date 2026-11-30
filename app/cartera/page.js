@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "../components/AppShell";
 import { getCargaActual } from "../../lib/cartera";
+import { CATEGORIAS } from "../../lib/categorias";
 import { pesos, num } from "../../lib/format";
 import { exportarExcel, exportarPDF, hoyISO } from "../../lib/exportar";
 import { supabase } from "../../lib/supabase";
@@ -16,6 +17,7 @@ function fmtFechaSiesa(v) {
 }
 
 const COL_CAT = {
+  "Al Día": "#5b6b86",
   "Vigente": "#15a36b", "Vencido 1 a 30": "#ddbc00",
   "Vencido 31 a 60": "#e8930c", "Vencido 61 a 90": "#e2632b", "Vencido 91 >": "#d23b3b",
 };
@@ -62,7 +64,7 @@ export default function Cartera() {
 
   const vendedores = useMemo(() => [...new Set(docs.map((d) => d.vendedor).filter(Boolean))].sort(), [docs]);
   const ciudades = useMemo(() => [...new Set(docs.map((d) => d.ciudad).filter(Boolean))].sort(), [docs]);
-  const categorias = ["Vigente", "Vencido 1 a 30", "Vencido 31 a 60", "Vencido 61 a 90", "Vencido 91 >"];
+  const categorias = CATEGORIAS;
 
   const filtrados = useMemo(() => {
     const b = busqueda.trim().toLowerCase();

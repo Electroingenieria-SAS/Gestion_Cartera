@@ -11,6 +11,7 @@ import { exportarExcelEstilizado, exportarPDF, hoyISO } from "../../lib/exportar
 import { etapaCobranza, ETAPAS_ORDEN } from "../../lib/etapas";
 import { getNitsGestionadosHoy, getNitsConCompromisoVigente } from "../../lib/alertas";
 import { getNitsEnJuridico } from "../../lib/juridico";
+import { esVencida } from "../../lib/categorias";
 
 // Encabezado de columna ordenable: clic ordena, otro clic invierte.
 function Th({ col, orden, setOrden, align = "left", children }) {
@@ -56,7 +57,7 @@ export default function PlanDiario() {
         const c = cli[k];
         const s = Number(d.saldo) || 0;
         c.total += s;
-        if (d.categoria && d.categoria !== "Vigente") c.vencido += s;
+        if (esVencida(d.categoria)) c.vencido += s;
         // Una factura vencida pero YA PAGADA (saldo 0) no debe subir los días
         // de mora del cliente: solo cuentan las facturas con saldo pendiente.
         if (s > 0) c.dias = Math.max(c.dias, parseInt(d.dias_vencidos) || 0);

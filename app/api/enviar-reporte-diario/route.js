@@ -23,6 +23,7 @@ const fmtM = (v) => "$" + Math.round((Number(v) || 0) / 1e6).toLocaleString("es-
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 
 const COL_CAT = {
+  "Al Día": "#5b6b86",
   "Vigente": "#15a36b",
   "Vencido 1 a 30": "#ddbc00",
   "Vencido 31 a 60": "#e8930c",
@@ -82,7 +83,7 @@ export async function GET(request) {
   }
 
   // --- 3. Distribución por categoría ---
-  const ordenCat = ["Vigente", "Vencido 1 a 30", "Vencido 31 a 60", "Vencido 61 a 90", "Vencido 91 >"];
+  const ordenCat = ["Al Día", "Vigente", "Vencido 1 a 30", "Vencido 31 a 60", "Vencido 61 a 90", "Vencido 91 >"];
   const dist = {};
   for (const k of ordenCat) dist[k] = { valor: 0, facturas: 0 };
   for (const d of docs) {
@@ -95,7 +96,7 @@ export async function GET(request) {
   // --- 4. Top 10 clientes vencidos ---
   const cli = {};
   for (const d of docs) {
-    if (d.categoria === "Vigente") continue;
+    if (!esVencida(d.categoria)) continue;
     const k = d.nit;
     if (!cli[k]) {
       cli[k] = {

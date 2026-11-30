@@ -19,6 +19,7 @@ import {
   Scale, Paperclip, Undo2, ChevronUp, ChevronDown,
   Lightbulb, Image as ImageIcon, Pencil,
 } from "lucide-react";
+import { esVencida } from "../../../lib/categorias";
 
 // Convierte la fecha cruda de Siesa (20260703) a formato legible (03/07/2026).
 function fmtFechaSiesa(v) {
@@ -551,7 +552,7 @@ export default function FichaCliente() {
                       </thead>
                       <tbody>
                         {resumen.facturas.map((f, i) => {
-                          const vencida = f.categoria && f.categoria !== "Vigente";
+                          const vencida = esVencida(f.categoria);
                           return (
                             <tr key={i}>
                               <td>{[f.tipo, f.numero].filter(Boolean).join(" ") || "—"}</td>
