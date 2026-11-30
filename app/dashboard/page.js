@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
 import BannerCompromisos from "../components/BannerCompromisos";
+import FiltroMultiple from "../components/FiltroMultiple";
 import { getCargaActual, getTendencia } from "../../lib/cartera";
 import { getAlertas } from "../../lib/alertas";
 import { supabase } from "../../lib/supabase";
@@ -50,8 +51,8 @@ export default function Dashboard() {
   const [acuPend, setAcuPend] = useState(0);
   const [numAlertas, setNumAlertas] = useState(0);
   const [mounted, setMounted] = useState(false);
-  const [fVend, setFVend] = useState("");
-  const [fCiudad, setFCiudad] = useState("");
+  const [fVend, setFVend] = useState([]); // vacío = todos
+  const [fCiudad, setFCiudad] = useState([]);
   const [fBusqueda, setFBusqueda] = useState("");
   const [fCliente, setFCliente] = useState(null); // { nit, nombre } — cross-filter por clic en tabla
 
@@ -85,8 +86,8 @@ export default function Dashboard() {
   const filtrados = useMemo(() => {
     const b = fBusqueda.trim().toLowerCase();
     return docs.filter((d) =>
-      (!fVend || d.vendedor === fVend) &&
-      (!fCiudad || d.ciudad === fCiudad) &&
+      (!fVend.length || fVend.includes(d.vendedor)) &&
+      (!fCiudad.length || fCiudad.includes(d.ciudad)) &&
       (!fCliente || d.nit === fCliente.nit) &&
       (!b || `${d.nombre_cliente || ""} ${d.nit || ""}`.toLowerCase().includes(b))
     );
@@ -163,7 +164,7 @@ export default function Dashboard() {
     return { kpis, distMora, donut, vend, top10Dificil, matriz };
   }, [filtrados]);
 
-  const filtroActivo = !!(fVend || fCiudad || fBusqueda || fCliente);
+  const filtroActivo = !!(fVend.length || fCiudad.length || fBusqueda || fCliente);
 
   let contenido;
   if (estado === "cargando") {
@@ -230,15 +231,15 @@ export default function Dashboard() {
         {/* ── Filtros ── */}
         <div className="filtros" style={{ marginTop: 16 }}>
           <input placeholder="Buscar cliente o NIT…" value={fBusqueda} onChange={(e) => setFBusqueda(e.target.value)} />
-          <select value={fVend} onChange={(e) => setFVend(e.target.value)}>
-            <option value="">Todos los vendedores</option>
-            {vendedores.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          <select value={fCiudad} onChange={(e) => setFCiudad(e.target.value)}>
-            <option value="">Todas las ciudades</option>
-            {ciudades.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          {filtroActivo && <button className="btn-ghost-light" onClick={() => { setFVend(""); setFCiudad(""); setFBusqueda(""); setFCliente(null); }}>Limpiar</button>}
+          <FiltroMultiple
+            opciones={vendedores} valor={fVend} onChange={setFVend}
+            todos="Todos los vendedores" nombre="vendedores"
+          />
+          <FiltroMultiple
+            opciones={ciudades} valor={fCiudad} onChange={setFCiudad}
+            todos="Todas las ciudades" nombre="ciudades"
+          />
+          {filtroActivo && <button className="btn-ghost-light" onClick={() => { setFVend([]); setFCiudad([]); setFBusqueda(""); setFCliente(null); }}>Limpiar</button>}
         </div>
 
         {/* Banner de cross-filter cuando se da clic en un cliente */}

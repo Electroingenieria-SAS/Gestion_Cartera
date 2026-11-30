@@ -4,8 +4,9 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "../components/AppShell";
+import FiltroMultiple from "../components/FiltroMultiple";
 import { getCargaActual } from "../../lib/cartera";
-import { CATEGORIAS } from "../../lib/categorias";
+import { CATEGORIAS, esVencida } from "../../lib/categorias";
 import { pesos, num } from "../../lib/format";
 import { exportarExcel, exportarPDF, hoyISO } from "../../lib/exportar";
 import { supabase } from "../../lib/supabase";
@@ -27,9 +28,9 @@ export default function Cartera() {
   const [estado, setEstado] = useState("cargando");
   const [docs, setDocs] = useState([]);
   const [busqueda, setBusqueda] = useState("");
-  const [vendedor, setVendedor] = useState("");
-  const [ciudad, setCiudad] = useState("");
-  const [categoria, setCategoria] = useState("");
+  const [selVendedores, setSelVendedores] = useState([]); // vacío = todos
+  const [selCiudades, setSelCiudades] = useState([]); // vacío = todos
+  const [selRangos, setSelRangos] = useState([]); // vacío = todos
   const [vista, setVista] = useState("clientes"); // "clientes" | "facturas"
   const [orden, setOrden] = useState({ campo: "saldo", dir: "desc" }); // campo: "saldo" | "dias"
   const [abiertos, setAbiertos] = useState({}); // NIT -> true cuando el grupo está desplegado
@@ -67,18 +68,17 @@ export default function Cartera() {
 
   const vendedores = useMemo(() => [...new Set(docs.map((d) => d.vendedor).filter(Boolean))].sort(), [docs]);
   const ciudades = useMemo(() => [...new Set(docs.map((d) => d.ciudad).filter(Boolean))].sort(), [docs]);
-  const categorias = CATEGORIAS;
 
   const filtrados = useMemo(() => {
     const b = busqueda.trim().toLowerCase();
     return docs.filter((d) => {
       if (b && !(`${d.nombre_cliente || ""} ${d.nit || ""}`.toLowerCase().includes(b))) return false;
-      if (vendedor && d.vendedor !== vendedor) return false;
-      if (ciudad && d.ciudad !== ciudad) return false;
-      if (categoria && d.categoria !== categoria) return false;
+      if (selVendedores.length && !selVendedores.includes(d.vendedor)) return false;
+      if (selCiudades.length && !selCiudades.includes(d.ciudad)) return false;
+      if (selRangos.length && !selRangos.includes(d.categoria)) return false;
       return true;
     });
-  }, [docs, busqueda, vendedor, ciudad, categoria]);
+  }, [docs, busqueda, selVendedores, selCiudades, selRangos]);
 
   // Facturas ordenadas según la columna elegida (Días o Saldo).
   const ordenados = useMemo(() => {
@@ -113,11 +113,11 @@ export default function Cartera() {
     setAbiertos((a) => ({ ...a, [nit]: !a[nit] }));
   }
 
-  const hayFiltros = Boolean(busqueda || vendedor || ciudad || categoria);
+  const hayFiltros = Boolean(busqueda || selVendedores.length || selCiudades.length || selRangos.length);
 
   const sumaFiltrada = useMemo(() => filtrados.reduce((s, d) => s + (Number(d.saldo) || 0), 0), [filtrados]);
 
-  function limpiar() { setBusqueda(""); setVendedor(""); setCiudad(""); setCategoria(""); }
+  function limpiar() { setBusqueda(""); setSelVendedores([]); setSelCiudades([]); setSelRangos([]); }
 
   function exportarAExcel() {
     const filas = ordenados.map((d) => ({
@@ -145,7 +145,17 @@ export default function Cartera() {
       nit: d.nit, cliente: d.nombre_cliente || "", ciudad: d.ciudad || "", vendedor: d.vendedor || "",
       doc: d.numero_docto || "", dias: d.dias_vencidos || 0, rango: d.categoria || "", saldo: pesos(d.saldo),
     }));
-    exportarPDF("Cartera", `${filtrados.length} facturas · ${new Date().toLocaleDateString("es-CO")}`, columnas, filas);
+    // El subtítulo deja constancia de los filtros aplicados.
+    const filtrosTxt = [
+      selRangos.length && `Rangos: ${selRangos.join(", ")}`,
+      selVendedores.length && `Vendedores: ${selVendedores.join(", ")}`,
+      selCiudades.length && `Ciudades: ${selCiudades.join(", ")}`,
+    ].filter(Boolean).join(" · ");
+    exportarPDF(
+      "Cartera",
+      `${filtrados.length} facturas · ${new Date().toLocaleDateString("es-CO")}${filtrosTxt ? " · " + filtrosTxt : ""}`,
+      columnas, filas,
+    );
   }
 
   function flecha(campo) {
@@ -214,18 +224,19 @@ export default function Cartera() {
 
         <div className="filtros">
           <input placeholder="Buscar cliente o NIT…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
-          <select value={vendedor} onChange={(e) => setVendedor(e.target.value)}>
-            <option value="">Todos los vendedores</option>
-            {vendedores.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          <select value={ciudad} onChange={(e) => setCiudad(e.target.value)}>
-            <option value="">Todas las ciudades</option>
-            {ciudades.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
-          <select value={categoria} onChange={(e) => setCategoria(e.target.value)}>
-            <option value="">Todos los rangos</option>
-            {categorias.map((v) => <option key={v} value={v}>{v}</option>)}
-          </select>
+          <FiltroMultiple
+            opciones={vendedores} valor={selVendedores} onChange={setSelVendedores}
+            todos="Todos los vendedores" nombre="vendedores"
+          />
+          <FiltroMultiple
+            opciones={ciudades} valor={selCiudades} onChange={setSelCiudades}
+            todos="Todas las ciudades" nombre="ciudades"
+          />
+          <FiltroMultiple
+            opciones={CATEGORIAS} valor={selRangos} onChange={setSelRangos}
+            todos="Todos los rangos" nombre="rangos"
+            atajos={[{ label: "Solo vencidos", valores: CATEGORIAS.filter(esVencida) }]}
+          />
           <button className="btn-ghost-light" onClick={limpiar}>Limpiar</button>
         </div>
 
