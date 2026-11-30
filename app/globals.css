@@ -644,7 +644,8 @@ table.data { width: 100%; border-collapse: collapse; font-size: 12.5px; table-la
 .dash-grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-4); margin-top: var(--sp-4); }
 .dash-side { display: grid; grid-template-columns: 280px 1fr; gap: var(--sp-4); margin-top: var(--sp-4); }
 /* La tabla de Cartera hace scroll horizontal en vez de aplastar columnas */
-table.tabla-cartera { min-width: 900px; }
+table.tabla-cartera { min-width: 720px; }
+.tabla-cartera .pill { max-width: 100%; overflow: hidden; text-overflow: ellipsis; vertical-align: middle; }
 @media (max-width: 1100px) {
   .dash-kpis { grid-template-columns: repeat(3, 1fr); }
   .dash-grid3 { grid-template-columns: 1fr 1fr; }
@@ -653,3 +654,28 @@ table.tabla-cartera { min-width: 900px; }
   .dash-kpis { grid-template-columns: repeat(2, 1fr); }
   .dash-grid3, .dash-grid2, .dash-side { grid-template-columns: 1fr; }
 }
+
+/* ---------- Filtro de selección múltiple ---------- */
+.fmulti { position: relative; }
+.fmulti-btn {
+  height: 42px; min-width: 180px; max-width: 240px; display: inline-flex; align-items: center; justify-content: space-between; gap: 8px;
+  border: 1px solid var(--borde); border-radius: var(--r-sm); background: var(--blanco); color: var(--texto);
+  padding: 0 12px; font-size: 14px; cursor: pointer;
+}
+.fmulti-btn:focus-visible { border-color: var(--azul); box-shadow: var(--focus); outline: none; }
+.fmulti-btn.activo { border-color: var(--azul); color: var(--azul); font-weight: 700; background: #eef4ff; }
+.fmulti-resumen { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fmulti-panel {
+  position: absolute; top: calc(100% + 6px); left: 0; z-index: 30; min-width: 240px; max-width: 320px;
+  background: var(--blanco); border: 1px solid var(--borde); border-radius: var(--r-md); box-shadow: var(--sh-2); padding: 8px;
+}
+.fmulti-atajos { display: flex; gap: 6px; flex-wrap: wrap; padding: 2px 2px 8px; border-bottom: 1px solid var(--borde); margin-bottom: 6px; }
+.fmulti-atajos button {
+  border: 1px solid var(--borde); background: var(--gris-cl); color: var(--azul); font-weight: 700; font-size: 12px;
+  border-radius: 999px; padding: 4px 10px; cursor: pointer;
+}
+.filtros .fmulti-buscar { width: 100%; min-width: 0; height: 34px; margin-bottom: 6px; font-size: 13px; }
+.fmulti-lista { max-height: 280px; overflow-y: auto; }
+.fmulti-op { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
+.fmulti-op:hover { background: var(--gris-cl); }
+.filtros .fmulti-op input { min-width: 0; flex: none; height: 16px; width: 16px; padding: 0; accent-color: var(--azul); }
