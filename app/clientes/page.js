@@ -54,6 +54,12 @@ export default function Clientes() {
           <input placeholder="Buscar cliente o NIT…" value={busqueda} onChange={(e) => setBusqueda(e.target.value)} />
         </div>
         <div className="resumen-filtro"><span><b>{num(filtrados.length)}</b> clientes</span></div>
+        {filtrados.length === 0 ? (
+          <div className="sin-resultados">
+            <p>Ningún cliente coincide con «{busqueda.trim()}».</p>
+            <button className="btn-ghost-light" onClick={() => setBusqueda("")}>Limpiar búsqueda</button>
+          </div>
+        ) : (
         <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="tabla-wrap">
             <table className="data">
@@ -85,6 +91,7 @@ export default function Clientes() {
             </table>
           </div>
         </div>
+        )}
       </>
     );
   }
