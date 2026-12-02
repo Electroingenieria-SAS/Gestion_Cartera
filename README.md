@@ -28,13 +28,13 @@ propios que administrar.
 
 | Módulo | Qué hace |
 | --- | --- |
-| **Cargar archivo de Siesa** | Sube el Excel diario de cartera y lo procesa. |
+| **Cargar archivo de Siesa** | Sube el Excel diario, muestra qué cambió frente a la carga anterior (pagos, facturas que vencieron, nuevas, clientes que pasaron a +90 días y avisos si el archivo parece raro). |
 | **Seguimiento en Cartera** (dashboard) | Indicadores y análisis de la cartera. |
 | **Plan diario** | Clientes ordenados por prioridad de cobro. |
 | **Cartera** | Detalle de facturas. |
 | **Clientes** | Listado de clientes de la cartera actual. |
 | **Ficha de cliente** | Resumen en lenguaje simple, detalle, gestiones y traslado a cobro jurídico. |
-| **Acuerdos de pago** | Seguimiento a los compromisos. |
+| **Acuerdos de pago** | Seguimiento a los compromisos. Sugiere si cada acuerdo pendiente parece cumplido, parcial o incumplido según lo que bajó el saldo en el Excel; la auxiliar confirma. |
 | **Alertas** | Lo que requiere atención hoy, incluidas las facturas grandes por vencer (reglas en `business_rules/alertas_rules.json`). |
 | **Gestión masiva** | Registrar una gestión a varios clientes a la vez. |
 | **Cobro jurídico** | Clientes trasladados a cobranza jurídica. |
