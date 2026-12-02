@@ -10,7 +10,7 @@ import { CATEGORIAS, esVencida } from "../../lib/categorias";
 import { pesos, num } from "../../lib/format";
 import { exportarExcel, exportarPDF, hoyISO } from "../../lib/exportar";
 import { supabase } from "../../lib/supabase";
-import { parseFechaSiesa } from "../../lib/pronostico";
+import { parseFechaSiesa } from "../../lib/fechas";
 
 function fmtFechaSiesa(v) {
   const f = parseFechaSiesa(v);

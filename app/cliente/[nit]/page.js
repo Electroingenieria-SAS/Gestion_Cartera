@@ -9,7 +9,7 @@ import { getResumenCliente } from "../../../lib/cartera";
 import { calcularPuntaje, conSigno } from "../../../lib/prediccion";
 import { pesos, formatearMiles, soloNumero } from "../../../lib/format";
 import { numeroALetras } from "../../../lib/numeroALetras";
-import { parseFechaSiesa } from "../../../lib/pronostico";
+import { parseFechaSiesa } from "../../../lib/fechas";
 import {
   getEstadoJuridico, getHistorialJuridico, getAdjuntosJuridico,
   enviarAJuridico, devolverDeJuridico, urlFirmadaSoporte,
