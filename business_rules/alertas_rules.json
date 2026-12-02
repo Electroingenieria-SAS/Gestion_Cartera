@@ -1,0 +1,7 @@
+{
+  "_comentario": "Reglas de las alertas. Se cambian aquí sin tocar código.",
+
+  "_por_vencer": "Alerta preventiva: factura con saldo de al menos monto_minimo que vence dentro de los próximos 'dias' días calendario (0 = vence hoy). Sirve para cobrarla antes de que entre en mora. Se agrupa una alerta por cliente.",
+  "por_vencer_dias": 5,
+  "por_vencer_monto_minimo": 20000000
+}

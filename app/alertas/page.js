@@ -64,7 +64,7 @@ export default function Alertas() {
       <div className="empty">
         <div className="empty-ico">◔</div>
         <h2>Sin alertas por ahora</h2>
-        <p>Cuando haya promesas por vencer, mora alta o clientes sin gestión, aparecerán aquí.</p>
+        <p>Cuando haya promesas por vencer, facturas grandes por vencer, mora alta o clientes sin gestión, aparecerán aquí.</p>
       </div>
     );
   } else {
