@@ -44,7 +44,7 @@ const NAV = [
   { id: "dashboard", label: "Dashboard", icon: LayoutDashboard, href: "/dashboard", roles: CARTERA },
   { id: "cargar", label: "Cargar", icon: Upload, href: "/cargar", roles: CARTERA },
   { id: "plan", label: "Plan diario", icon: ClipboardList, href: "/plan", roles: CARTERA },
-  { id: "prediccion", label: "Predicción", icon: TrendingUp, href: "/prediccion", roles: CARTERA },
+  { id: "prediccion", label: "Puntaje de pago", icon: TrendingUp, href: "/prediccion", roles: CARTERA },
   { id: "pronostico", label: "Pronóstico", icon: Target, href: "/pronostico", roles: CARTERA },
   { id: "cartera", label: "Cartera", icon: Wallet, href: "/cartera", roles: CARTERA },
   { id: "clientes", label: "Clientes", icon: Users, href: "/clientes", roles: CARTERA },

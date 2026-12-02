@@ -343,6 +343,7 @@ a { color: inherit; text-decoration: none; }
 .pred-panel { display: flex; align-items: center; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
 .pred-num { display: flex; align-items: center; gap: 14px; }
 .pred-pct { font-size: 38px; font-weight: 800; }
+.pred-de { font-size: 16px; font-weight: 600; color: var(--texto-suave); margin-left: 2px; }
 
 /* ---------- Aviso solo lectura ---------- */
 .lectura-aviso {
