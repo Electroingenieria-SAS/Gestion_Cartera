@@ -20,6 +20,7 @@ import {
   Lightbulb, Image as ImageIcon, Pencil,
 } from "lucide-react";
 import { esVencida } from "../../../lib/categorias";
+import { resumirCliente } from "../../../lib/resumenCliente";
 
 // Convierte la fecha cruda de Siesa (20260703) a formato legible (03/07/2026).
 function fmtFechaSiesa(v) {
@@ -46,6 +47,7 @@ export default function FichaCliente() {
   const [resumen, setResumen] = useState(null);
   const [historial, setHistorial] = useState([]);
   const [pred, setPred] = useState(null);
+  const [acuerdosCli, setAcuerdosCli] = useState([]);
   const [enSeguro, setEnSeguro] = useState(false);
   const [verFacturas, setVerFacturas] = useState(false);
   const [usuario, setUsuario] = useState({ id: null, nombre: "", rol: "consulta" });
@@ -106,7 +108,8 @@ export default function FichaCliente() {
     setHistorial(hist || []);
 
     // Puntaje de pago
-    const { data: acu } = await supabase.from("acuerdos_pago").select("estado").eq("cliente_nit", nit);
+    const { data: acu } = await supabase.from("acuerdos_pago").select("estado, fecha_compromiso, valor_comprometido").eq("cliente_nit", nit);
+    setAcuerdosCli(acu || []);
     const cumplidos = (acu || []).filter((a) => a.estado === "Cumplido").length;
     const incumplidos = (acu || []).filter((a) => a.estado === "Incumplido").length;
     const ultimoResultado = hist && hist[0] ? hist[0].resultado : null;
@@ -493,6 +496,15 @@ export default function FichaCliente() {
               Cancelar
             </button>
           </div>
+        </div>
+      )}
+
+      {estado === "ok" && (
+        <div className="panel" style={{ marginBottom: 16, borderLeft: "5px solid var(--azul)" }}>
+          <div style={{ fontSize: 11, fontWeight: 700, color: "var(--azul)", textTransform: "uppercase", letterSpacing: ".6px" }}>En resumen</div>
+          <p style={{ margin: "6px 0 0", fontSize: 14.5, lineHeight: 1.55 }}>
+            {resumirCliente({ resumen, acuerdos: acuerdosCli, historial, cobroJuridico, enSeguro })}
+          </p>
         </div>
       )}
 

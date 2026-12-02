@@ -4,7 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
 import { getNitsEnJuridico } from "../../lib/juridico";
-import { calcularMetaMes, GRUPOS } from "../../lib/metaMes";
+import { calcularMetaMes, calcularRitmo, GRUPOS } from "../../lib/metaMes";
 import { getCargas, mesesDisponibles, elegirCargas, getDocsCarga, mesDe } from "../../lib/metaMesDatos";
 import { millones, num, pct, pesos } from "../../lib/format";
 import { exportarExcelEstilizado } from "../../lib/exportar";
@@ -48,6 +48,44 @@ function Tarjeta({ titulo, valor, detalle, color = "#0f1b33" }) {
       <div style={S.label}>{titulo}</div>
       <div style={{ fontSize: 26, fontWeight: 800, color, marginTop: 6 }}>{valor}</div>
       {detalle && <div style={{ fontSize: 12, color: "#5b6b86", marginTop: 4 }}>{detalle}</div>}
+    </div>
+  );
+}
+
+// Fecha (sin hora) de una carga en hora de Colombia.
+function fechaLocal(v) {
+  const [a, m, d] = new Date(v).toLocaleDateString("en-CA", { timeZone: "America/Bogota" }).split("-").map(Number);
+  return new Date(a, m - 1, d);
+}
+
+const COLOR_RITMO = {
+  adelante: "#15a36b", al_dia: "#00378a", atras: "#c0392b", cumplida: "#15a36b", cerrado: "#5b6b86",
+};
+
+// Lectura en lenguaje simple del ritmo de la meta.
+function PanelRitmo({ r, t }) {
+  const puntos = Math.abs(r.diferencia * 100).toFixed(1).replace(".", ",");
+  let titulo, texto;
+  if (r.estado === "cumplida") {
+    titulo = "Meta cumplida";
+    texto = `Se recaudó ${pct(t.avance * 100)} de la meta.`;
+  } else if (r.estado === "cerrado") {
+    titulo = "Mes cerrado";
+    texto = `Terminó con ${pct(t.avance * 100)} de avance. Faltaron ${pesos(t.faltante)}.`;
+  } else {
+    titulo = { adelante: "Adelante del ritmo", al_dia: "Al ritmo", atras: "Atrasado frente al ritmo" }[r.estado];
+    const comparacion = r.estado === "al_dia"
+      ? "Va al ritmo esperado."
+      : `Va ${puntos} puntos ${r.estado === "adelante" ? "por encima" : "por debajo"} de lo esperado.`;
+    texto = `Avance de ${pct(t.avance * 100)} con ${r.transcurridos} de ${r.total} días hábiles transcurridos (${pct(r.esperado * 100)} del mes). ${comparacion} Para cumplir hay que recaudar ${pesos(r.porDia)} por día hábil en los ${r.restantes} días hábiles que quedan.`;
+  }
+  return (
+    <div style={{ ...S.panel, borderLeft: `5px solid ${COLOR_RITMO[r.estado]}`, marginBottom: 14 }}>
+      <div style={{ ...S.label, color: COLOR_RITMO[r.estado] }}>{titulo}</div>
+      <div style={{ fontSize: 14.5, color: "#0f1b33", marginTop: 6, lineHeight: 1.5 }}>{texto}</div>
+      <div className="muted" style={{ fontSize: 11.5, marginTop: 6 }}>
+        Días hábiles: lunes a {reglas.sabado_es_habil ? "sábado" : "viernes"}, sin festivos de Colombia. El día de la última carga cuenta como transcurrido.
+      </div>
     </div>
   );
 }
@@ -164,6 +202,10 @@ export default function MetaDelMes() {
   const meses = mesesDisponibles(cargas, mesDe(new Date()));
   const t = res?.totales;
   const sinAvance = usadas && usadas.base.id === usadas.actual.id;
+  const cerrado = mes && mes < mesDe(new Date());
+  const ritmo = res && usadas && (!sinAvance || cerrado)
+    ? calcularRitmo({ mes, corte: fechaLocal(usadas.actual.fecha_carga), totales: res.totales, reglas, cerrado })
+    : null;
 
   return (
     <AppShell active="meta" titulo={titulo} subtitulo={subtitulo}>
@@ -198,6 +240,8 @@ export default function MetaDelMes() {
             <Tarjeta titulo="Avance" valor={pct(t.avance * 100)} detalle={<Barra avance={t.avance} />} />
             <Tarjeta titulo="Faltante" valor={millones(t.faltante)} detalle={pesos(t.faltante)} color="#c0392b" />
           </div>
+
+          {ritmo && <PanelRitmo r={ritmo} t={t} />}
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: 14, marginBottom: 14 }}>
             {Object.entries(GRUPOS).map(([g, nombre]) => {

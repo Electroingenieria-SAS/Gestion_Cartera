@@ -10,5 +10,9 @@
   "excluir_cobro_juridico": true,
 
   "_recaudo": "Recaudo = lo que bajó el saldo de cada factura de la meta (pagos y notas crédito cuentan igual). Si la factura ya no aparece en el archivo, true = se cuenta como pagada completa.",
-  "factura_ausente_cuenta_como_pagada": true
+  "factura_ausente_cuenta_como_pagada": true,
+
+  "_ritmo": "Ritmo = avance de la meta frente a los días hábiles que ya pasaron (lunes a viernes sin festivos de Colombia, porque la empresa no trabaja los sábados; sabado_es_habil=true los suma). Ojo: el plazo y el vencimiento de las facturas se cuentan en días calendario, no hábiles. Dentro de ± tolerancia_ritmo_puntos se considera al día.",
+  "sabado_es_habil": false,
+  "tolerancia_ritmo_puntos": 3
 }

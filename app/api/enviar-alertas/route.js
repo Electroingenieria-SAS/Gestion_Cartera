@@ -2,6 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { verificarAuth } from "../../../lib/apiAuth";
 import { esVencida } from "../../../lib/categorias";
+import { clientesPorVencer, textoPorVencer } from "../../../lib/alertaPreventiva";
+import reglasAlertas from "../../../business_rules/alertas_rules.json";
 
 // =========================================================
 //  /api/enviar-alertas
@@ -48,7 +50,7 @@ export async function GET(request) {
   const docs = [];
   let from = 0;
   while (true) {
-    const { data } = await sb.from("cartera_documentos").select("nit, nombre_cliente, saldo, categoria, dias_vencidos").eq("carga_id", cargaId).range(from, from + 999);
+    const { data } = await sb.from("cartera_documentos").select("nit, nombre_cliente, saldo, categoria, dias_vencidos, fecha_vencimiento").eq("carga_id", cargaId).range(from, from + 999);
     if (!data || data.length === 0) break;
     docs.push(...data);
     if (data.length < 1000) break;
@@ -95,6 +97,9 @@ export async function GET(request) {
       const dsg = ultima[c.nit] ? Math.floor((Date.now() - new Date(ultima[c.nit])) / MS_DIA) : 9999;
       if (dsg >= 15) alertas.push({ nivel: "media", tipo: "Sin gestión 15+ días", nombre: c.nombre, detalle: ultima[c.nit] ? `Hace ${dsg} días` : "Nunca gestionado" });
     }
+  }
+  for (const c of clientesPorVencer(docs, hoy, reglasAlertas)) {
+    alertas.push({ nivel: "alta", tipo: "Por vencer", nombre: c.nombre, detalle: textoPorVencer(c, fmt) });
   }
   const orden = { critica: 0, alta: 1, media: 2 };
   alertas.sort((a, b) => orden[a.nivel] - orden[b.nivel]);

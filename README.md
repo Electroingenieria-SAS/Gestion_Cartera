@@ -33,13 +33,13 @@ propios que administrar.
 | **Plan diario** | Clientes ordenados por prioridad de cobro. |
 | **Cartera** | Detalle de facturas. |
 | **Clientes** | Listado de clientes de la cartera actual. |
-| **Ficha de cliente** | Detalle, gestiones y traslado a cobro jurídico. |
+| **Ficha de cliente** | Resumen en lenguaje simple, detalle, gestiones y traslado a cobro jurídico. |
 | **Acuerdos de pago** | Seguimiento a los compromisos. |
-| **Alertas** | Lo que requiere atención hoy. |
+| **Alertas** | Lo que requiere atención hoy, incluidas las facturas grandes por vencer (reglas en `business_rules/alertas_rules.json`). |
 | **Gestión masiva** | Registrar una gestión a varios clientes a la vez. |
 | **Cobro jurídico** | Clientes trasladados a cobranza jurídica. |
 | **Predicción de pago** | Probabilidad de pago y riesgo por cliente. |
-| **Meta del mes** | Meta de recaudo de la analista (facturas que vencen en el mes + vencidas de 1 a 180 días, fijada el día 1) y su avance. Reglas en `business_rules/meta_rules.json`. |
+| **Meta del mes** | Meta de recaudo de la analista (facturas que vencen en el mes + vencidas de 1 a 180 días, fijada el día 1) y su avance. Incluye el ritmo frente a los días hábiles del mes (sin festivos de Colombia) y cuánto hay que recaudar por día hábil. Reglas en `business_rules/meta_rules.json`. |
 | **Trazabilidad** | Historial de gestiones y actividad del equipo. |
 
 ---
