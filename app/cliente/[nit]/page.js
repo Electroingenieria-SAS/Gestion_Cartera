@@ -6,7 +6,7 @@ import Link from "next/link";
 import AppShell from "../../components/AppShell";
 import { supabase } from "../../../lib/supabase";
 import { getResumenCliente } from "../../../lib/cartera";
-import { calcularProbabilidad } from "../../../lib/prediccion";
+import { calcularPuntaje, conSigno } from "../../../lib/prediccion";
 import { pesos, formatearMiles, soloNumero } from "../../../lib/format";
 import { numeroALetras } from "../../../lib/numeroALetras";
 import { parseFechaSiesa } from "../../../lib/pronostico";
@@ -105,13 +105,13 @@ export default function FichaCliente() {
       .order("fecha", { ascending: false });
     setHistorial(hist || []);
 
-    // Predicción de pago
+    // Puntaje de pago
     const { data: acu } = await supabase.from("acuerdos_pago").select("estado").eq("cliente_nit", nit);
     const cumplidos = (acu || []).filter((a) => a.estado === "Cumplido").length;
     const incumplidos = (acu || []).filter((a) => a.estado === "Incumplido").length;
     const ultimoResultado = hist && hist[0] ? hist[0].resultado : null;
     if (r && r.saldo > 0) {
-      setPred(calcularProbabilidad({ diasMora: r.dias, pctVencida: r.vencida / r.saldo, cumplidos, incumplidos, ultimoResultado }));
+      setPred(calcularPuntaje({ diasMora: r.dias, plazo: r.plazoMora, pctVencida: r.vencida / r.saldo, cumplidos, incumplidos, ultimoResultado }));
     } else {
       setPred(null);
     }
@@ -586,28 +586,35 @@ export default function FichaCliente() {
         <div className="panel" style={{ marginTop: 18 }}>
           <div className="pred-panel">
             <div>
-              <h3 style={{ marginBottom: 4 }}>Predicción de pago</h3>
+              <h3 style={{ marginBottom: 4 }}>Puntaje de pago</h3>
               <p className="muted">{pred.recomendacion}</p>
             </div>
             <div className="pred-num">
-              <span className="pred-pct" style={{ color: pred.color }}>{pred.prob}%</span>
+              <span className="pred-pct" style={{ color: pred.color }}>{pred.puntaje}<small className="pred-de">/100</small></span>
               <span className="pill" style={{ background: pred.color + "22", color: pred.color }}>Riesgo {pred.nivel}</span>
             </div>
           </div>
           <div style={{ marginTop: 14, borderTop: "1px solid var(--borde)", paddingTop: 14, display: "grid", gap: 8 }}>
-            <span className="muted" style={{ fontWeight: 600 }}>Por qué este resultado:</span>
+            <span className="muted" style={{ fontWeight: 600 }}>Por qué este resultado (puntos que suma o resta cada factor):</span>
             {pred.factores.map((f) => {
               const col = f.efecto === "sube" ? "var(--verde)" : f.efecto === "baja" ? "var(--rojo)" : "var(--texto-suave)";
               return (
                 <div key={f.nombre} style={{ display: "flex", alignItems: "center", justifyContent: "space-between", gap: 8, fontSize: 13 }}>
                   <span style={{ color: "var(--texto-suave)", flex: 1 }}>{f.nombre}</span>
                   <span style={{ color: "var(--texto)" }}>{f.valor}</span>
-                  <span style={{ color: col, fontWeight: 700, minWidth: 78, textAlign: "right" }}>
-                    {f.efecto === "sube" ? "↑ sube" : f.efecto === "baja" ? "↓ baja" : "– neutro"}
+                  <span style={{ color: col, fontWeight: 700, minWidth: 70, textAlign: "right" }}>
+                    {conSigno(f.puntos)} pts
                   </span>
                 </div>
               );
             })}
+            <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 13, borderTop: "1px solid var(--borde)", paddingTop: 8 }}>
+              <b>Total</b>
+              <b style={{ minWidth: 70, textAlign: "right" }}>{conSigno(pred.total)} pts → {pred.puntaje}/100</b>
+            </div>
+            <span className="muted" style={{ fontSize: 12 }}>
+              0 pts equivale a 50/100; +20 pts a 88/100; −20 pts a 12/100. Es un índice de riesgo, no una probabilidad calibrada.
+            </span>
           </div>
         </div>
       )}

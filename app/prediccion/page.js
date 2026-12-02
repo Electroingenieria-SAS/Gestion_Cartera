@@ -5,7 +5,7 @@ import Link from "next/link";
 import AppShell from "../components/AppShell";
 import { getCargaActual } from "../../lib/cartera";
 import { supabase } from "../../lib/supabase";
-import { calcularProbabilidad } from "../../lib/prediccion";
+import { calcularPuntaje } from "../../lib/prediccion";
 import { pesos, num } from "../../lib/format";
 import { etapaCobranza, ETAPAS_ORDEN } from "../../lib/etapas";
 import { Target } from "lucide-react";
@@ -26,11 +26,16 @@ export default function Prediccion() {
       const cli = {};
       for (const d of docs) {
         const k = d.nit;
-        if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, total: 0, vencido: 0, dias: 0 };
+        if (!cli[k]) cli[k] = { nit: k, nombre: d.nombre_cliente, total: 0, vencido: 0, dias: 0, plazo: null };
         const s = Number(d.saldo) || 0;
         cli[k].total += s;
         if (esVencida(d.categoria)) cli[k].vencido += s;
-        if (s > 0) cli[k].dias = Math.max(cli[k].dias, parseInt(d.dias_vencidos) || 0);
+        // Días de mora = factura más vieja con saldo; su condición de pago es el plazo de referencia.
+        const dv = parseInt(d.dias_vencidos) || 0;
+        if (s > 0 && (dv > cli[k].dias || (dv === cli[k].dias && cli[k].plazo === null))) {
+          cli[k].dias = dv;
+          cli[k].plazo = d.condicion_pago || null;
+        }
       }
 
       const { data: acu } = await supabase.from("acuerdos_pago").select("cliente_nit, estado");
@@ -51,8 +56,9 @@ export default function Prediccion() {
       }
 
       const filas = Object.values(cli).map((c) => {
-        const pred = calcularProbabilidad({
+        const pred = calcularPuntaje({
           diasMora: c.dias,
+          plazo: c.plazo,
           pctVencida: c.total > 0 ? c.vencido / c.total : 0,
           cumplidos: cumplidos[c.nit] || 0,
           incumplidos: incumplidos[c.nit] || 0,
@@ -62,25 +68,25 @@ export default function Prediccion() {
         return { ...c, ...pred, etapa };
       });
 
-      filas.sort((a, b) => a.prob - b.prob);
+      filas.sort((a, b) => a.puntaje - b.puntaje);
       setLista(filas);
       setEstado("ok");
     })();
   }, []);
 
-  // Resumen por etapa: cuántos clientes y % promedio de probabilidad de pago.
+  // Resumen por etapa: cuántos clientes y puntaje de pago promedio.
   const resumenEtapas = useMemo(() => {
     const r = {};
-    ETAPAS_ORDEN.forEach((e) => { r[e.id] = { etapa: e, count: 0, sumaProb: 0, vencido: 0 }; });
+    ETAPAS_ORDEN.forEach((e) => { r[e.id] = { etapa: e, count: 0, sumaPuntaje: 0, vencido: 0 }; });
     for (const f of lista) {
       r[f.etapa.id].count += 1;
-      r[f.etapa.id].sumaProb += f.prob;
+      r[f.etapa.id].sumaPuntaje += f.puntaje;
       r[f.etapa.id].vencido += f.vencido;
     }
-    // Calcular probabilidad promedio por etapa.
+    // Puntaje promedio por etapa.
     ETAPAS_ORDEN.forEach((e) => {
       const x = r[e.id];
-      x.probProm = x.count > 0 ? Math.round(x.sumaProb / x.count) : 0;
+      x.puntajeProm = x.count > 0 ? Math.round(x.sumaPuntaje / x.count) : 0;
     });
     return r;
   }, [lista]);
@@ -104,7 +110,7 @@ export default function Prediccion() {
       <div className="empty">
         <div className="empty-ico"><Target size={30} strokeWidth={2} /></div>
         <h2>Aún no hay cartera cargada</h2>
-        <p>Sube tu archivo de Siesa para generar las predicciones.</p>
+        <p>Sube tu archivo de Siesa para calcular los puntajes.</p>
         <Link href="/cargar" className="btn btn-primary">Subir archivo de Siesa</Link>
       </div>
     );
@@ -114,10 +120,12 @@ export default function Prediccion() {
     contenido = (
       <>
         <div className="pred-explica">
-          <b>¿Cómo se calcula?</b> La probabilidad parte de ~88% y se ajusta así: <b>baja</b> con más días de mora
-          y mayor % del saldo vencido; <b>sube</b> con cada promesa cumplida; <b>baja fuerte</b> con cada promesa
-          incumplida; y según la última gestión (un "compromiso" o "contactado" suma, un "no contesta" o "número
-          errado" resta). Riesgo: Bajo ≥70% · Medio 45–69% · Alto 25–44% · Crítico &lt;25%.
+          <b>¿Cómo se calcula?</b> Cada cliente parte de <b>+20 puntos</b> (88/100) y se suman o restan puntos:
+          días de mora medidos contra su plazo de pago (hasta −30 cuando la mora llega a 4 veces el plazo),
+          % del saldo vencido (hasta −20), cada acuerdo cumplido (+8) o incumplido (−12), y la última gestión
+          (de +10 por pago total a −5 por número errado). La suma se lleva a una escala de 0 a 100: 0 pts = 50.
+          Es un índice de riesgo, no una probabilidad calibrada. Riesgo: Bajo ≥70 · Medio 45–69 · Alto 25–44 · Crítico &lt;25.
+          Abre un cliente para ver sus puntos factor por factor.
         </div>
 
         {/* === Resumen por etapa de cobranza === */}
@@ -140,7 +148,7 @@ export default function Prediccion() {
                 </div>
                 <div className="etapa-cifras">
                   <b style={{ color: e.color }}>{r.count}</b>
-                  <span className="muted">Prob. prom. {r.probProm}%</span>
+                  <span className="muted">Puntaje prom. {r.puntajeProm}</span>
                 </div>
               </button>
             );
@@ -188,7 +196,7 @@ export default function Prediccion() {
                   <th>Etapa</th>
                   <th style={{ textAlign: "right" }}>Vencido</th>
                   <th style={{ textAlign: "right" }}>Mora</th>
-                  <th>Prob. de pago</th>
+                  <th>Puntaje de pago</th>
                   <th>Riesgo</th>
                   <th>Recomendación</th>
                 </tr>
@@ -203,11 +211,11 @@ export default function Prediccion() {
                       </span>
                     </td>
                     <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700 }}>{pesos(f.vencido)}</td>
-                    <td style={{ textAlign: "right" }}>{f.dias}d</td>
+                    <td style={{ textAlign: "right" }}>{f.dias}d{f.plazo ? <><br /><span className="muted">plazo {parseInt(f.plazo, 10)}</span></> : null}</td>
                     <td>
                       <div className="prob-row">
-                        <span style={{ color: f.color, fontWeight: 800 }}>{f.prob}%</span>
-                        <div className="prob-bar"><i style={{ width: `${f.prob}%`, background: f.color }} /></div>
+                        <span style={{ color: f.color, fontWeight: 800 }}>{f.puntaje}</span>
+                        <div className="prob-bar"><i style={{ width: `${f.puntaje}%`, background: f.color }} /></div>
                       </div>
                     </td>
                     <td><span className="pill" style={{ background: f.color + "22", color: f.color }}>{f.nivel}</span></td>
@@ -223,7 +231,7 @@ export default function Prediccion() {
   }
 
   return (
-    <AppShell active="prediccion" titulo="Predicción de pago (IA)" subtitulo="Probabilidad de pago y riesgo por cliente">
+    <AppShell active="prediccion" titulo="Puntaje de pago" subtitulo="Índice de riesgo de pago por cliente (0 a 100)">
       {contenido}
     </AppShell>
   );
