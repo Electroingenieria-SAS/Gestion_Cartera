@@ -8,10 +8,12 @@ import { getPerfil, esSoloLectura } from "../../lib/auth";
 import { pesos, num } from "../../lib/format";
 import { exportarExcelEstilizado, hoyISO } from "../../lib/exportar";
 import { Handshake, ChevronUp, ChevronDown } from "lucide-react";
+import { sugerirEstados } from "../../lib/acuerdosSugeridos";
 
 const ESTADO_COLOR = {
   Pendiente: "var(--amarillo)", Cumplido: "var(--verde)",
   Incumplido: "var(--rojo)", Reprogramado: "var(--azul)",
+  Parcial: "#e8930c",
 };
 
 const MS_DIA = 86400000;
@@ -52,6 +54,9 @@ export default function Acuerdos() {
   const [historial, setHistorial] = useState({});
   const [abierto, setAbierto] = useState(null);
 
+  // Estado sugerido según lo que bajó el saldo en el Excel: { [acuerdoId]: { estado, abono, desde } }
+  const [sugeridos, setSugeridos] = useState({});
+
   useEffect(() => {
     getPerfil().then((p) => setSoloLectura(esSoloLectura(p?.rol))).catch(() => {});
   }, []);
@@ -71,6 +76,8 @@ export default function Acuerdos() {
     }
     setAcuerdos(lista.map((a) => ({ ...a, nombre: nombres[a.cliente_nit] || a.cliente_nit })));
     setEstado("ok");
+    // La sugerencia es una ayuda: si falla, la pantalla sigue funcionando.
+    sugerirEstados(lista).then(setSugeridos).catch(() => setSugeridos({}));
   }
 
   useEffect(() => { cargar(); }, []);
@@ -170,6 +177,7 @@ export default function Acuerdos() {
   const cumplidos = acuerdos.filter((a) => a.estado === "Cumplido").length;
   const incumplidos = acuerdos.filter((a) => a.estado === "Incumplido").length;
   const reprogramados = acuerdos.filter((a) => a.estado === "Reprogramado").length;
+  const parciales = acuerdos.filter((a) => a.estado === "Parcial").length;
 
   async function exportarAExcel() {
     const fechaHoy = new Date().toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
@@ -239,6 +247,7 @@ export default function Acuerdos() {
           <span style={{ color: "var(--amarillo)" }}><b>{pendientes}</b> pendientes</span>
           <span style={{ color: "var(--verde)" }}><b>{cumplidos}</b> cumplidos</span>
           <span style={{ color: "var(--rojo)" }}><b>{incumplidos}</b> incumplidos</span>
+          <span style={{ color: ESTADO_COLOR.Parcial }}><b>{parciales}</b> parciales</span>
           <span style={{ color: "var(--azul)" }}><b>{reprogramados}</b> reprogramados</span>
         </div>
 
@@ -249,7 +258,7 @@ export default function Acuerdos() {
             onChange={(e) => setBusqueda(e.target.value)}
           />
           <select value={filtro} onChange={(e) => setFiltro(e.target.value)}>
-            {["Pendiente", "Cumplido", "Incumplido", "Reprogramado", "Todos"].map((e) => <option key={e}>{e}</option>)}
+            {["Pendiente", "Cumplido", "Parcial", "Incumplido", "Reprogramado", "Todos"].map((e) => <option key={e}>{e}</option>)}
           </select>
           <button className="btn-ghost-light" onClick={exportarAExcel}>Exportar Excel</button>
           <span className="muted" style={{ alignSelf: "center" }}>{num(filtrados.length)} acuerdos</span>
@@ -373,10 +382,14 @@ export default function Acuerdos() {
                                 </button>
                               </>
                             ) : a.estado === "Pendiente" ? (
-                              <div className="acu-acciones">
-                                <button onClick={() => cambiarEstado(a.id, "Cumplido")} className="chip-ok">Cumplido</button>
-                                <button onClick={() => cambiarEstado(a.id, "Incumplido")} className="chip-no">Incumplido</button>
-                                <button onClick={() => cambiarEstado(a.id, "Reprogramado")} className="chip-re">Reprogramar</button>
+                              <div>
+                                {sugeridos[a.id] && <Sugerencia s={sugeridos[a.id]} valor={a.valor_comprometido} />}
+                                <div className="acu-acciones">
+                                  <button onClick={() => cambiarEstado(a.id, "Cumplido")} className="chip-ok">Cumplido</button>
+                                  <button onClick={() => cambiarEstado(a.id, "Parcial")} className="chip-par">Parcial</button>
+                                  <button onClick={() => cambiarEstado(a.id, "Incumplido")} className="chip-no">Incumplido</button>
+                                  <button onClick={() => cambiarEstado(a.id, "Reprogramado")} className="chip-re">Reprogramar</button>
+                                </div>
                               </div>
                             ) : (
                               <button onClick={() => cambiarEstado(a.id, "Pendiente")} className="chip-re">Reabrir</button>
@@ -441,5 +454,19 @@ export default function Acuerdos() {
     <AppShell active="acuerdos" titulo="Acuerdos de pago" subtitulo="Seguimiento a los compromisos">
       {contenido}
     </AppShell>
+  );
+}
+
+// Lo que la app sugiere según el Excel. La auxiliar confirma con los botones.
+function Sugerencia({ s, valor }) {
+  const desde = new Date(s.desde).toLocaleDateString("es-CO", { day: "numeric", month: "short" });
+  const texto = s.estado === "Incumplido"
+    ? `Sin abonos desde el ${desde} y la fecha ya pasó`
+    : `Abonó ${pesos(s.abono)} de ${pesos(valor)} desde el ${desde}`;
+  return (
+    <div style={{ fontSize: 11.5, marginBottom: 6, color: "var(--texto)" }}>
+      <span style={{ fontWeight: 700, color: ESTADO_COLOR[s.estado] }}>Parece {s.estado.toLowerCase()}</span>
+      <span className="muted"> · {texto}</span>
+    </div>
   );
 }

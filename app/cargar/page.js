@@ -6,9 +6,12 @@ import * as XLSX from "xlsx";
 import AppShell from "../components/AppShell";
 import { supabase } from "../../lib/supabase";
 import { getPerfil, esSoloLectura } from "../../lib/auth";
-import { millones, num, pct } from "../../lib/format";
+import { millones, num, pct, pesos } from "../../lib/format";
 import { calcularRecaudoUltimo } from "../../lib/recaudo";
 import { esVencida } from "../../lib/categorias";
+import { compararCargas, COLUMNAS_CAMBIOS } from "../../lib/cambiosCarga";
+import { getDocsCarga } from "../../lib/metaMesDatos";
+import { fechaBogota } from "../../lib/diasHabiles";
 
 const COLUMNAS_REQUERIDAS = [
   "Cliente",
@@ -23,6 +26,7 @@ export default function Cargar() {
   const [estado, setEstado] = useState("idle");
   const [mensaje, setMensaje] = useState("");
   const [resumen, setResumen] = useState(null);
+  const [cambios, setCambios] = useState(null); // "Qué cambió hoy" frente a la carga anterior
   const [soloLectura, setSoloLectura] = useState(false);
 
   // Estado del envío del reporte diario a directivos
@@ -40,6 +44,7 @@ export default function Cargar() {
       setEstado("idle");
       setMensaje("");
       setResumen(null);
+      setCambios(null);
       setEnvioEstado("idle");
       setEnvioMsg("");
     }
@@ -121,6 +126,12 @@ export default function Cargar() {
         clientes_riesgo: nitsRiesgo.size,
       };
 
+      // Carga anterior, para comparar ("Qué cambió hoy"). Se lee antes de guardar.
+      const { data: previas } = await supabase
+        .from("cargas").select("id, fecha_carga, cartera_total")
+        .order("fecha_carga", { ascending: false }).limit(1);
+      const previa = previas?.[0] || null;
+
       setMensaje("Guardando la carga…");
       const { data: { session } } = await supabase.auth.getSession();
       const { data: cargaIns, error: e1 } = await supabase
@@ -168,9 +179,32 @@ export default function Cargar() {
         avisoRecaudo = " (no se pudo medir el recaudo: revisa que el script 07 esté ejecutado en Supabase)";
       }
 
+      // Qué cambió frente a la carga anterior. Si falla, la carga ya quedó guardada.
+      if (previa) {
+        setMensaje("Comparando con la carga anterior…");
+        try {
+          const docsPrev = await getDocsCarga(previa.id, COLUMNAS_CAMBIOS);
+          setCambios({
+            desde: previa.fecha_carga,
+            ...compararCargas({
+              docsPrev,
+              docsActual: docs,
+              totalPrev: Number(previa.cartera_total) || 0,
+              totalActual: total,
+              otraCargaHoy: +fechaBogota(previa.fecha_carga) === +fechaBogota(new Date()),
+            }),
+          });
+        } catch {
+          setCambios(null);
+        }
+      }
+
       setResumen(indic);
       setEstado("listo");
       setMensaje("¡Carga completada correctamente!" + avisoRecaudo);
+
+      // El reporte a directivos sale solo con la primera carga del día.
+      enviarReporteDirectivos(true);
     } catch (err) {
       setEstado("error");
       setMensaje(
@@ -181,17 +215,20 @@ export default function Cargar() {
     }
   }
 
-  async function enviarReporteDirectivos() {
+  async function enviarReporteDirectivos(auto = false) {
     if (envioEstado === "enviando" || soloLectura) return;
     setEnvioEstado("enviando");
     setEnvioMsg("Enviando reporte a los directivos…");
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const r = await fetch("/api/enviar-reporte-diario", {
+      const r = await fetch(`/api/enviar-reporte-diario${auto ? "?auto=1" : ""}`, {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       });
       const data = await r.json();
-      if (data.ok) {
+      if (data.ok && data.omitido) {
+        setEnvioEstado("idle");
+        setEnvioMsg(data.omitido);
+      } else if (data.ok) {
         const dest = (data.destinatarios || []).join(", ");
         setEnvioEstado("listo");
         setEnvioMsg(`Reporte enviado a: ${dest}${data.cc ? ` (con copia a ${data.cc})` : ""}.`);
@@ -250,11 +287,11 @@ export default function Cargar() {
               <Link href="/dashboard" className="btn btn-primary">Ver el dashboard</Link>
               <button
                 className="btn btn-primary"
-                onClick={enviarReporteDirectivos}
+                onClick={() => enviarReporteDirectivos(false)}
                 disabled={envioEstado === "enviando" || soloLectura}
                 style={{ background: "#15a36b" }}
               >
-                {envioEstado === "enviando" ? "Enviando…" : "Enviar reporte a directivos"}
+                {envioEstado === "enviando" ? "Enviando…" : envioEstado === "listo" ? "Reenviar reporte" : "Enviar reporte a directivos"}
               </button>
               {envioMsg && (
                 <span
@@ -269,11 +306,79 @@ export default function Cargar() {
               )}
             </div>
             <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
-              El reporte se envía al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera.
+              El reporte se envía solo con la primera carga de cada día al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera. El botón sirve para reenviarlo.
             </p>
           </div>
         )}
+
+        {estado === "listo" && cambios && <QueCambio c={cambios} />}
       </div>
     </AppShell>
+  );
+}
+
+// ---------------------------------------------------------
+// "Qué cambió hoy" frente a la carga anterior.
+// ---------------------------------------------------------
+function Bloque({ titulo, color, b, vacio, nota }) {
+  return (
+    <div style={{ border: "1px solid var(--borde)", borderTop: `4px solid ${color}`, borderRadius: 12, padding: "12px 14px" }}>
+      <div style={{ fontSize: 11, fontWeight: 700, color, textTransform: "uppercase", letterSpacing: ".5px" }}>{titulo}</div>
+      {b.facturas === 0 ? (
+        <p className="muted" style={{ margin: "8px 0 0", fontSize: 13 }}>{vacio}</p>
+      ) : (
+        <>
+          <div style={{ fontSize: 20, fontWeight: 800, margin: "6px 0 2px" }}>{pesos(b.valor)}</div>
+          <div className="muted" style={{ fontSize: 12 }}>
+            {num(b.facturas)} factura{b.facturas === 1 ? "" : "s"} · {num(b.numClientes)} cliente{b.numClientes === 1 ? "" : "s"}{nota ? ` · ${nota}` : ""}
+          </div>
+          <ul style={{ margin: "8px 0 0", padding: 0, listStyle: "none", fontSize: 12.5 }}>
+            {b.top.map((c) => (
+              <li key={c.nit} style={{ display: "flex", justifyContent: "space-between", gap: 8, padding: "2px 0" }}>
+                <Link href={`/cliente/${encodeURIComponent(c.nit)}`} style={{ overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>{c.nombre}</Link>
+                <b style={{ whiteSpace: "nowrap" }}>{millones(c.valor)}</b>
+              </li>
+            ))}
+          </ul>
+        </>
+      )}
+    </div>
+  );
+}
+
+function QueCambio({ c }) {
+  const desde = new Date(c.desde).toLocaleString("es-CO", { dateStyle: "medium", timeStyle: "short" });
+  return (
+    <div className="upload-resumen" style={{ marginTop: 16 }}>
+      <h3>Qué cambió desde la carga anterior</h3>
+      <p className="muted" style={{ marginTop: -4, fontSize: 12.5 }}>Comparado con la carga del {desde}.</p>
+
+      {c.avisos.map((a, i) => (
+        <div key={i} className="upload-msg error" style={{ margin: "8px 0" }}>{a}</div>
+      ))}
+
+      <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(230px, 1fr))", gap: 12, marginTop: 10 }}>
+        <Bloque titulo="Pagos y abonos" color="#15a36b" b={c.pagos} nota="incluye notas crédito" vacio="Ningún saldo bajó." />
+        <Bloque titulo="Vencieron" color="#c0392b" b={c.vencieron} vacio="Ninguna factura pasó a vencida." />
+        <Bloque titulo="Facturas nuevas" color="#00378a" b={c.nuevas} vacio="No hay facturas nuevas." />
+      </div>
+
+      <div style={{ marginTop: 12, fontSize: 13 }}>
+        {c.a90.length === 0 ? (
+          <span className="muted">Ningún cliente pasó a más de 90 días de mora.</span>
+        ) : (
+          <>
+            <b style={{ color: "#c0392b" }}>{c.a90.length} cliente{c.a90.length === 1 ? "" : "s"} pasaron a más de 90 días de mora:</b>{" "}
+            {c.a90.slice(0, 8).map((x, i) => (
+              <span key={x.nit}>
+                {i > 0 && ", "}
+                <Link href={`/cliente/${encodeURIComponent(x.nit)}`}>{x.nombre}</Link> ({x.dias} días)
+              </span>
+            ))}
+            {c.a90.length > 8 && <span className="muted"> y {c.a90.length - 8} más</span>}
+          </>
+        )}
+      </div>
+    </div>
   );
 }

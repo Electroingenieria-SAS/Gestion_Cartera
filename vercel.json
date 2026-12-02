@@ -1,1 +1,6 @@
-{}
+{
+  "crons": [
+    { "path": "/api/enviar-alertas", "schedule": "0 12 * * 1-5" },
+    { "path": "/api/cron/recordatorio-carga", "schedule": "0 16 * * 1-5" }
+  ]
+}
