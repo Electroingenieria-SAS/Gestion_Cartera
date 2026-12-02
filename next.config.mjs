@@ -1,5 +1,9 @@
 /** @type {import('next').NextConfig} */
-// Configuración base de Next.js. Por ahora no necesitamos opciones especiales.
-const nextConfig = {};
+const nextConfig = {
+  // Pronóstico se reemplazó por Meta del mes; los enlaces guardados siguen funcionando.
+  async redirects() {
+    return [{ source: "/pronostico", destination: "/meta", permanent: false }];
+  },
+};
 
 export default nextConfig;

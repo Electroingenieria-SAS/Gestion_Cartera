@@ -1,0 +1,14 @@
+{
+  "_comentario": "Reglas de la META DEL MES de la analista de cartera. Decididas por Juan Camilo el 2026-12-02. Se cambian aquí sin tocar código.",
+
+  "_meta": "La meta se fija con la cartera al inicio del mes y no cambia durante el mes. Entra cada factura con saldo que (a) vence dentro del mes, o (b) el día 1 tiene entre dias_mora_min y dias_mora_max días de vencida. Las de más días salen solas; el resto de facturas del cliente siguen en la meta.",
+  "dias_mora_min": 1,
+  "dias_mora_max": 180,
+  "incluir_vencen_en_el_mes": true,
+
+  "_juridico": "true = los clientes en cobro jurídico no cuentan: los gestiona la abogada.",
+  "excluir_cobro_juridico": true,
+
+  "_recaudo": "Recaudo = lo que bajó el saldo de cada factura de la meta (pagos y notas crédito cuentan igual). Si la factura ya no aparece en el archivo, true = se cuenta como pagada completa.",
+  "factura_ausente_cuenta_como_pagada": true
+}

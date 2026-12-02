@@ -39,7 +39,7 @@ propios que administrar.
 | **Gestión masiva** | Registrar una gestión a varios clientes a la vez. |
 | **Cobro jurídico** | Clientes trasladados a cobranza jurídica. |
 | **Predicción de pago** | Probabilidad de pago y riesgo por cliente. |
-| **Pronóstico de recaudo** | Estimación de recaudo de la semana. |
+| **Meta del mes** | Meta de recaudo de la analista (facturas que vencen en el mes + vencidas de 1 a 180 días, fijada el día 1) y su avance. Reglas en `business_rules/meta_rules.json`. |
 | **Trazabilidad** | Historial de gestiones y actividad del equipo. |
 
 ---
