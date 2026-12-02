@@ -28,7 +28,7 @@ propios que administrar.
 
 | Módulo | Qué hace |
 | --- | --- |
-| **Cargar archivo de Siesa** | Sube el Excel diario, muestra qué cambió frente a la carga anterior (pagos, facturas que vencieron, nuevas, clientes que pasaron a +90 días y avisos si el archivo parece raro) y envía solo el reporte a directivos con la primera carga del día. |
+| **Cargar archivo de Siesa** | Sube el Excel diario, muestra qué cambió frente a la carga anterior (pagos, facturas que vencieron, nuevas, clientes que pasaron a +90 días y avisos si el archivo parece raro). |
 | **Seguimiento en Cartera** (dashboard) | Indicadores y análisis de la cartera. |
 | **Plan diario** | Clientes ordenados por prioridad de cobro. |
 | **Cartera** | Detalle de facturas. |
@@ -43,17 +43,6 @@ propios que administrar.
 | **Trazabilidad** | Historial de gestiones y actividad del equipo. |
 
 ---
-
-## Correos automáticos
-
-Tareas programadas de Vercel (`vercel.json`, horas en UTC; Colombia = UTC−5). Solo corren en producción y solo en días hábiles (lunes a viernes sin festivos de Colombia):
-
-| Hora Colombia | Qué hace |
-| --- | --- |
-| 7 a. m. | Envía el correo de alertas a `CORREO_ALERTAS`. |
-| 11 a. m. | Si todavía no se ha cargado el Excel del día, avisa a `CORREO_ALERTAS`. |
-
-Vercel se autentica con la variable `CRON_SECRET`. En el plan Hobby la hora puede variar hasta 59 minutos.
 
 ## Roles de usuario
 

@@ -4,14 +4,11 @@ import { verificarAuth } from "../../../lib/apiAuth";
 import { esVencida } from "../../../lib/categorias";
 import { clientesPorVencer, textoPorVencer } from "../../../lib/alertaPreventiva";
 import reglasAlertas from "../../../business_rules/alertas_rules.json";
-import { esHabil, fechaBogota } from "../../../lib/diasHabiles";
 
 // =========================================================
 //  /api/enviar-alertas
 //  Envía por correo el resumen de alertas activas a la
 //  persona configurada en CORREO_ALERTAS.
-//  Se dispara con el botón de Alertas o sola cada día hábil
-//  a las 7 a. m. (tarea programada en vercel.json).
 //
 //  Refactorizado para usar Nodemailer + SMTP de Office 365
 //  en lugar de Resend (que requería verificación de dominio).
@@ -24,10 +21,7 @@ const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "
 export async function GET(request) {
   const auth = await verificarAuth(request);
   if (auth.error) return auth.error;
-  // El envío automático solo sale en días hábiles (sin fines de semana ni festivos).
-  if (auth.usuario.rol === "sistema" && !esHabil(fechaBogota())) {
-    return Response.json({ ok: true, omitido: "Hoy no es día hábil." });
-  }
+
 
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;

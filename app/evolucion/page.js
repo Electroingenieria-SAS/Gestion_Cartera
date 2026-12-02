@@ -198,10 +198,12 @@ export default function Evolucion() {
           valorAcuerdos: suma(acuerdos),
           cumplidos, incumplidos,
           reprogramados: por("Reprogramado").length,
+          parciales: por("Parcial").length,
           pendientes: por("Pendiente").length,
           valorCumplido: suma(por("Cumplido")),
           valorIncumplido: suma(por("Incumplido")),
           // Reprogramados no cuentan: su resultado queda en el acuerdo nuevo.
+          // Parciales tampoco: no son cumplidos (no inflan la tasa); se muestran aparte.
           tasa: cumplidos + incumplidos ? (cumplidos / (cumplidos + incumplidos)) * 100 : null,
         });
       }
@@ -255,7 +257,7 @@ export default function Evolucion() {
         { concepto: "Cartera con mora +90 días", inicio: millones(a.vencida_90), fin: millones(b.vencida_90) },
         { concepto: "Gestiones registradas", fin: `${num(actividad.gestiones)} (${num(actividad.masivas)} masivas)` },
         { concepto: "Acuerdos de pago firmados", fin: `${num(actividad.acuerdos)} por ${millones(actividad.valorAcuerdos)}` },
-        { concepto: "Acuerdos cumplidos / incumplidos", fin: `${num(actividad.cumplidos)} / ${num(actividad.incumplidos)}` },
+        { concepto: "Acuerdos cumplidos / incumplidos / parciales", fin: `${num(actividad.cumplidos)} / ${num(actividad.incumplidos)} / ${num(actividad.parciales)}` },
         { concepto: "% de cumplimiento de acuerdos", fin: actividad.tasa == null ? "—" : pct(actividad.tasa) },
         { concepto: "Recaudo medido total", fin: millones(vista.recaudo) },
         { concepto: "Recaudo de cartera con mora +90", fin: millones(vista.recaudo90) },
@@ -352,7 +354,7 @@ export default function Evolucion() {
                 titulo="Cumplimiento de acuerdos"
                 valor={actividad.tasa == null ? "—" : pct(actividad.tasa)}
                 color="#15a36b"
-                sub={`${num(actividad.cumplidos)} cumplidos (${millones(actividad.valorCumplido)}) · ${num(actividad.incumplidos)} incumplidos (${millones(actividad.valorIncumplido)})`}
+                sub={`${num(actividad.cumplidos)} cumplidos (${millones(actividad.valorCumplido)}) · ${num(actividad.incumplidos)} incumplidos (${millones(actividad.valorIncumplido)}) · ${num(actividad.parciales)} parciales (fuera del %)`}
               />
               <Dato titulo="Recaudo medido" valor={millones(vista.recaudo)} sub={`${millones(vista.recaudo90)} de cartera con mora +90`} />
               <Dato titulo="Cobro jurídico" valor={num(actividad.enJuridico)} sub={`clientes hoy · ${num(actividad.enviosJuridico)} envíos en el periodo`} />

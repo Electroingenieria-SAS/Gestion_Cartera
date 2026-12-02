@@ -202,9 +202,6 @@ export default function Cargar() {
       setResumen(indic);
       setEstado("listo");
       setMensaje("¡Carga completada correctamente!" + avisoRecaudo);
-
-      // El reporte a directivos sale solo con la primera carga del día.
-      enviarReporteDirectivos(true);
     } catch (err) {
       setEstado("error");
       setMensaje(
@@ -215,20 +212,17 @@ export default function Cargar() {
     }
   }
 
-  async function enviarReporteDirectivos(auto = false) {
+  async function enviarReporteDirectivos() {
     if (envioEstado === "enviando" || soloLectura) return;
     setEnvioEstado("enviando");
     setEnvioMsg("Enviando reporte a los directivos…");
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const r = await fetch(`/api/enviar-reporte-diario${auto ? "?auto=1" : ""}`, {
+      const r = await fetch("/api/enviar-reporte-diario", {
         headers: { Authorization: `Bearer ${session?.access_token}` },
       });
       const data = await r.json();
-      if (data.ok && data.omitido) {
-        setEnvioEstado("idle");
-        setEnvioMsg(data.omitido);
-      } else if (data.ok) {
+      if (data.ok) {
         const dest = (data.destinatarios || []).join(", ");
         setEnvioEstado("listo");
         setEnvioMsg(`Reporte enviado a: ${dest}${data.cc ? ` (con copia a ${data.cc})` : ""}.`);
@@ -287,11 +281,11 @@ export default function Cargar() {
               <Link href="/dashboard" className="btn btn-primary">Ver el dashboard</Link>
               <button
                 className="btn btn-primary"
-                onClick={() => enviarReporteDirectivos(false)}
+                onClick={enviarReporteDirectivos}
                 disabled={envioEstado === "enviando" || soloLectura}
                 style={{ background: "#15a36b" }}
               >
-                {envioEstado === "enviando" ? "Enviando…" : envioEstado === "listo" ? "Reenviar reporte" : "Enviar reporte a directivos"}
+                {envioEstado === "enviando" ? "Enviando…" : "Enviar reporte a directivos"}
               </button>
               {envioMsg && (
                 <span
@@ -306,7 +300,7 @@ export default function Cargar() {
               )}
             </div>
             <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
-              El reporte se envía solo con la primera carga de cada día al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera. El botón sirve para reenviarlo.
+              El reporte se envía al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera.
             </p>
           </div>
         )}

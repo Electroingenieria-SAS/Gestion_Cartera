@@ -1,7 +1,6 @@
 import { createClient } from "@supabase/supabase-js";
 import nodemailer from "nodemailer";
 import { verificarAuth } from "../../../lib/apiAuth";
-import { fechaBogota } from "../../../lib/diasHabiles";
 
 // =========================================================
 //  /api/enviar-reporte-diario
@@ -67,14 +66,6 @@ export async function GET(request) {
   }
   const carga = cargas[0];
   const cargaPrev = cargas[1] || null;
-
-  // ?auto=1: lo pide la pantalla de carga al terminar de guardar el Excel.
-  // Solo sale con la PRIMERA carga del día; si el archivo se vuelve a subir
-  // (p. ej. para corregir), el reporte se reenvía con el botón.
-  const auto = new URL(request.url).searchParams.get("auto") === "1";
-  if (auto && cargaPrev && +fechaBogota(cargaPrev.fecha_carga) === +fechaBogota(carga.fecha_carga)) {
-    return Response.json({ ok: true, omitido: "Hoy ya había otra carga: el reporte automático sale solo con la primera. Usa el botón si quieres reenviarlo." });
-  }
 
   // --- 2. Documentos de la carga actual ---
   const docs = [];
