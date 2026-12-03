@@ -723,3 +723,8 @@ table.tabla-cartera { min-width: 720px; }
 .fmulti-op { display: flex; align-items: center; gap: 8px; padding: 7px 10px; border-radius: 6px; font-size: 14px; cursor: pointer; }
 .fmulti-op:hover { background: var(--gris-cl); }
 .filtros .fmulti-op input { min-width: 0; flex: none; height: 16px; width: 16px; padding: 0; accent-color: var(--azul); }
+
+/* Celda de texto en una sola línea con "…"; el texto completo va en el title (al pasar el mouse) */
+.data td.celda-corta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+/* Clientes: por debajo de este ancho (tablet vertical con menú abierto) hace scroll en vez de encimar columnas */
+table.tabla-clientes { min-width: 640px; }
