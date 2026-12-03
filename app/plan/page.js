@@ -39,9 +39,8 @@ export default function PlanDiario() {
   const [verTodos, setVerTodos] = useState(false);
   const [etapaSel, setEtapaSel] = useState(null);
   const [busqueda, setBusqueda] = useState("");
-  const [verScore, setVerScore] = useState(false);
   const [filtroValor, setFiltroValor] = useState("");
-  const [orden, setOrden] = useState({ col: "score", dir: "desc" });
+  const [orden, setOrden] = useState({ col: "prio", dir: "desc" });
   const [verOcultos, setVerOcultos] = useState(false);
   const [ocultosSet, setOcultosSet] = useState(new Set());
 
@@ -146,7 +145,6 @@ export default function PlanDiario() {
       case "vencido": return f.vencido || 0;
       case "dias":    return f.dias || 0;
       case "ultima":  return f.ultima ? new Date(f.ultima).getTime() : 0;
-      case "score":   return f.score || 0;
       case "prio":    return f.score || 0;
       default:        return 0;
     }
@@ -172,7 +170,6 @@ export default function PlanDiario() {
       { header: "Valor vencido",   key: "vencido", width: 20, formato: "moneda" },
       { header: "Días mora",       key: "dias",    width: 12, formato: "numero" },
       { header: "Última gestión",  key: "ultima",  width: 16 },
-      { header: "Score",           key: "score",   width: 10, formato: "numero" },
       { header: "Prioridad",       key: "prio",    width: 14 },
     ];
 
@@ -186,7 +183,6 @@ export default function PlanDiario() {
       vencido: Number(f.vencido) || 0,
       dias: f.dias,
       ultima: f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : "Nunca",
-      score: f.score,
       prio: f.prio.label,
     }));
 
@@ -202,12 +198,12 @@ export default function PlanDiario() {
       { header: "#", key: "n" }, { header: "Cliente", key: "cliente" }, { header: "NIT", key: "nit" },
       { header: "Etapa", key: "etapa" },
       { header: "Valor vencido", key: "vencido" }, { header: "Días", key: "dias" },
-      { header: "Última gestión", key: "ultima" }, { header: "Score", key: "score" }, { header: "Prioridad", key: "prio" },
+      { header: "Última gestión", key: "ultima" }, { header: "Prioridad", key: "prio" },
     ];
     const filas = mostradas.map((f, i) => ({
       n: i + 1, cliente: f.nombre || f.nit, nit: f.nit, etapa: f.etapa.label,
       vencido: pesos(f.vencido), dias: f.dias,
-      ultima: f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : "Nunca", score: f.score, prio: f.prio.label,
+      ultima: f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : "Nunca", prio: f.prio.label,
     }));
     exportarPDF("Plan diario", `${mostradas.length} clientes · ${new Date().toLocaleDateString("es-CO")}`, columnas, filas);
   }
@@ -262,26 +258,6 @@ export default function PlanDiario() {
           })}
         </div>
 
-        <div style={{ marginTop: 12 }}>
-          <button
-            onClick={() => setVerScore((v) => !v)}
-            style={{
-              background: "transparent", border: "none", cursor: "pointer",
-              color: "var(--azul)", fontSize: 13, fontWeight: 600, padding: "4px 0",
-            }}
-          >
-            {verScore ? "▲ Ocultar cómo se calcula el Score" : "▼ ¿Cómo se calcula el Score?"}
-          </button>
-          {verScore && (
-            <div className="pred-explica" style={{ marginTop: 8 }}>
-              Combina 4 factores, cada uno llevado a una escala de 0 a 100 y luego
-              ponderado: <b>40%</b> días de mora · <b>30%</b> valor adeudado · <b>20%</b> días sin gestión ·
-              <b> 10%</b> promesas incumplidas. Prioridad: Crítica ≥66 · Alta 40–65 · Media 20–39 · Baja &lt;20.
-              Los pesos son configurables en <code>business_rules/priority_rules.json</code>.
-            </div>
-          )}
-        </div>
-
         <div className="filtros" style={{ marginTop: 14 }}>
           <input
             placeholder="Buscar cliente o NIT…"
@@ -327,11 +303,10 @@ export default function PlanDiario() {
           <div className="tabla-wrap">
             <table className="data">
               <colgroup>
-                <col style={{ width: "4%" }} /><col style={{ width: "25%" }} />
+                <col style={{ width: "4%" }} /><col style={{ width: "32%" }} />
                 <col style={{ width: "12%" }} /><col style={{ width: "13%" }} />
                 <col style={{ width: "7%" }} /><col style={{ width: "11%" }} />
-                <col style={{ width: "7%" }} /><col style={{ width: "11%" }} />
-                <col style={{ width: "10%" }} />
+                <col style={{ width: "11%" }} /><col style={{ width: "10%" }} />
               </colgroup>
               <thead>
                 <tr>
@@ -341,7 +316,6 @@ export default function PlanDiario() {
                   <Th col="vencido" orden={orden} setOrden={setOrden} align="right">Valor vencido</Th>
                   <Th col="dias" orden={orden} setOrden={setOrden} align="right">Días mora</Th>
                   <Th col="ultima" orden={orden} setOrden={setOrden}>Última gestión</Th>
-                  <Th col="score" orden={orden} setOrden={setOrden} align="right">Score</Th>
                   <Th col="prio" orden={orden} setOrden={setOrden}>Prioridad</Th>
                   <th></th>
                 </tr>
@@ -367,7 +341,6 @@ export default function PlanDiario() {
                     <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700 }}>{pesos(f.vencido)}</td>
                     <td style={{ textAlign: "right" }}>{f.dias}</td>
                     <td>{f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : <span className="muted">Nunca</span>}</td>
-                    <td style={{ textAlign: "right", fontWeight: 800, color: f.prio.color }}>{f.score}</td>
                     <td><span className="pill" style={{ background: f.prio.color + "22", color: f.prio.color }}>{f.prio.label}</span></td>
                     <td><Link href={`/cliente/${encodeURIComponent(f.nit)}`} className="btn-mini">Gestionar</Link></td>
                   </tr>
