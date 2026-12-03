@@ -62,11 +62,12 @@ export default function Clientes() {
         ) : (
         <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="tabla-wrap">
-            <table className="data">
+            <table className="data tabla-clientes">
+              {/* Cliente toma el espacio sobrante; el botón tiene ancho fijo para que nunca se salga */}
               <colgroup>
-                <col style={{ width: "30%" }} /><col style={{ width: "16%" }} />
-                <col style={{ width: "22%" }} /><col style={{ width: "14%" }} />
-                <col style={{ width: "12%" }} /><col style={{ width: "6%" }} />
+                <col /><col style={{ width: "12%" }} />
+                <col style={{ width: "18%" }} /><col style={{ width: "14%" }} />
+                <col style={{ width: "14%" }} /><col style={{ width: "104px" }} />
               </colgroup>
               <thead>
                 <tr>
@@ -81,10 +82,10 @@ export default function Clientes() {
                   <tr key={c.nit}>
                     <td><b>{c.nombre || "—"}</b><br /><span className="muted">{c.nit}</span></td>
                     <td>{c.ciudad || "—"}</td>
-                    <td>{c.vendedor || "—"}</td>
-                    <td style={{ textAlign: "right" }}>{pesos(c.total)}</td>
-                    <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700 }}>{pesos(c.vencido)}</td>
-                    <td><Link href={`/cliente/${encodeURIComponent(c.nit)}`} className="btn-mini">Ver ficha</Link></td>
+                    <td className="celda-corta" title={c.vendedor || ""}>{c.vendedor || "—"}</td>
+                    <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{pesos(c.total)}</td>
+                    <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--rojo)", fontWeight: 700 }}>{pesos(c.vencido)}</td>
+                    <td style={{ textAlign: "right" }}><Link href={`/cliente/${encodeURIComponent(c.nit)}`} className="btn-mini">Ver ficha</Link></td>
                   </tr>
                 ))}
               </tbody>
