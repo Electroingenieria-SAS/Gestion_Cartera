@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
+import { CheckCircle2, AlertTriangle, FileSpreadsheet, UploadCloud } from "lucide-react";
 import * as XLSX from "xlsx";
 import AppShell from "../components/AppShell";
 import { supabase } from "../../lib/supabase";
@@ -33,12 +34,44 @@ export default function Cargar() {
   const [envioEstado, setEnvioEstado] = useState("idle"); // idle | enviando | listo | error
   const [envioMsg, setEnvioMsg] = useState("");
 
-  useEffect(() => {
-    getPerfil().then((p) => setSoloLectura(esSoloLectura(p?.rol))).catch(() => {});
+  // Historial: últimas cargas y quién las hizo.
+  const [historial, setHistorial] = useState(null); // null = cargando
+  const [arrastrando, setArrastrando] = useState(false);
+
+  const cargarHistorial = useCallback(async () => {
+    try {
+      setHistorial(await getHistorialCargas());
+    } catch {
+      setHistorial({ cargas: [], error: true });
+    }
   }, []);
 
+  useEffect(() => {
+    getPerfil().then((p) => setSoloLectura(esSoloLectura(p?.rol))).catch(() => {});
+    cargarHistorial();
+  }, [cargarHistorial]);
+
   function elegir(e) {
-    const f = e.target.files?.[0];
+    tomarArchivo(e.target.files?.[0]);
+    e.target.value = ""; // permite volver a elegir el mismo archivo
+  }
+
+  function soltar(e) {
+    e.preventDefault();
+    setArrastrando(false);
+    if (soloLectura || estado === "procesando") return;
+    const f = e.dataTransfer?.files?.[0];
+    if (!f) return;
+    if (!/\.xlsx?$/i.test(f.name)) {
+      setArchivo(null);
+      setEstado("error");
+      setMensaje(`"${f.name}" no es un archivo de Excel (.xlsx).`);
+      return;
+    }
+    tomarArchivo(f);
+  }
+
+  function tomarArchivo(f) {
     if (f) {
       setArchivo(f);
       setEstado("idle");
@@ -201,6 +234,7 @@ export default function Cargar() {
 
       setResumen(indic);
       setEstado("listo");
+      cargarHistorial();
       setMensaje("¡Carga completada correctamente!" + avisoRecaudo);
     } catch (err) {
       setEstado("error");
@@ -236,78 +270,210 @@ export default function Cargar() {
     }
   }
 
+  const bloqueado = soloLectura || estado === "procesando";
+
   return (
     <AppShell active="cargar" titulo="Cargar archivo de Siesa" subtitulo="Sube el Excel diario de cartera">
       {soloLectura && (
         <div className="lectura-aviso">Tu rol es de <b>consulta</b> (solo lectura). No puedes cargar cartera.</div>
       )}
-      <div className="upload-card">
-        <div className="upload-step">
-          <span className="step-n">1</span>
-          <div style={{ flex: 1 }}>
-            <strong>Selecciona el archivo de Siesa</strong>
-            <p className="muted">Formato Excel (.xlsx). Los encabezados deben estar en la fila 6.</p>
-            <label className="file-input">
-              <input type="file" accept=".xlsx,.xls" onChange={elegir} />
-              <span>{archivo ? archivo.name : "Elegir archivo…"}</span>
-            </label>
-          </div>
-        </div>
 
-        <div className="upload-step">
-          <span className="step-n">2</span>
-          <div style={{ flex: 1 }}>
-            <strong>Procesar y guardar</strong>
-            <p className="muted">El sistema lee el archivo, calcula los indicadores y guarda la carga del día.</p>
-            <button className="btn btn-primary" onClick={procesar} disabled={!archivo || estado === "procesando" || soloLectura}>
-              {estado === "procesando" ? "Procesando…" : "Procesar archivo"}
-            </button>
-          </div>
-        </div>
-
-        {mensaje && <div className={`upload-msg ${estado}`}>{mensaje}</div>}
-
-        {estado === "listo" && resumen && (
-          <div className="upload-resumen">
-            <h3>Resumen de la carga</h3>
-            <ul>
-              <li><span>Cartera total</span><b>{millones(resumen.cartera_total)}</b></li>
-              <li><span>Cartera vencida</span><b>{millones(resumen.cartera_vencida)} ({pct(resumen.pct_vencida)})</b></li>
-              <li><span>Clientes</span><b>{num(resumen.clientes_totales)}</b></li>
-              <li><span>Documentos guardados</span><b>{num(resumen.total_documentos)}</b></li>
-            </ul>
-
-            <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginTop: 14 }}>
-              <Link href="/dashboard" className="btn btn-primary">Ver el dashboard</Link>
-              <button
-                className="btn btn-primary"
-                onClick={enviarReporteDirectivos}
-                disabled={envioEstado === "enviando" || soloLectura}
-                style={{ background: "#15a36b" }}
+      <div className="cargar-grid">
+        <div className="upload-card">
+          <div className="upload-step">
+            <span className="step-n">1</span>
+            <div style={{ flex: 1, minWidth: 0 }}>
+              <strong>Selecciona el archivo de Siesa</strong>
+              <p className="muted">Formato Excel (.xlsx). Los encabezados deben estar en la fila 6.</p>
+              <label
+                className={`dropzone${arrastrando ? " activo" : ""}${archivo ? " con-archivo" : ""}${bloqueado ? " bloqueado" : ""}`}
+                onDragOver={(e) => { e.preventDefault(); if (!bloqueado) setArrastrando(true); }}
+                onDragLeave={() => setArrastrando(false)}
+                onDrop={soltar}
               >
-                {envioEstado === "enviando" ? "Enviando…" : "Enviar reporte a directivos"}
-              </button>
-              {envioMsg && (
-                <span
-                  style={{
-                    fontSize: 13,
-                    fontWeight: 600,
-                    color: envioEstado === "listo" ? "#15a36b" : envioEstado === "error" ? "#d23b3b" : "#5b6b86",
-                  }}
-                >
-                  {envioMsg}
-                </span>
-              )}
+                <input type="file" accept=".xlsx,.xls" onChange={elegir} disabled={bloqueado} />
+                {archivo ? (
+                  <>
+                    <FileSpreadsheet size={30} />
+                    <span className="dz-titulo">{archivo.name}</span>
+                    <span className="dz-sub">{(archivo.size / 1024).toFixed(0)} KB · haz clic o suelta otro archivo para cambiarlo</span>
+                  </>
+                ) : (
+                  <>
+                    <UploadCloud size={30} />
+                    <span className="dz-titulo">Arrastra aquí el Excel de Siesa</span>
+                    <span className="dz-sub">o haz clic para elegirlo</span>
+                  </>
+                )}
+              </label>
             </div>
-            <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
-              El reporte se envía al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera.
-            </p>
           </div>
-        )}
 
-        {estado === "listo" && cambios && <QueCambio c={cambios} />}
+          <div className="upload-step">
+            <span className="step-n">2</span>
+            <div style={{ flex: 1 }}>
+              <strong>Procesar y guardar</strong>
+              <p className="muted">El sistema lee el archivo, calcula los indicadores y guarda la carga del día.</p>
+              <button className="btn btn-primary" onClick={procesar} disabled={!archivo || bloqueado}>
+                {estado === "procesando" ? "Procesando…" : "Procesar archivo"}
+              </button>
+            </div>
+          </div>
+
+          {mensaje && <div className={`upload-msg ${estado}`}>{mensaje}</div>}
+        </div>
+
+        <div className="cargar-lateral">
+          <EstadoHoy h={historial} />
+          <UltimasCargas h={historial} />
+        </div>
       </div>
+
+      {estado === "listo" && resumen && (
+        <div className="upload-resumen cargar-ancho">
+          <h3>Resumen de la carga</h3>
+          <ul>
+            <li><span>Cartera total</span><b>{millones(resumen.cartera_total)}</b></li>
+            <li><span>Cartera vencida</span><b>{millones(resumen.cartera_vencida)} ({pct(resumen.pct_vencida)})</b></li>
+            <li><span>Clientes</span><b>{num(resumen.clientes_totales)}</b></li>
+            <li><span>Documentos guardados</span><b>{num(resumen.total_documentos)}</b></li>
+          </ul>
+
+          <div style={{ display: "flex", gap: 12, flexWrap: "wrap", alignItems: "center", marginTop: 14 }}>
+            <Link href="/plan" className="btn btn-primary">Ir al Plan diario</Link>
+            <Link href="/meta" className="btn btn-outline">Ver Meta del mes</Link>
+            <Link href="/dashboard" className="btn btn-outline">Ver el dashboard</Link>
+            <button
+              className="btn btn-primary"
+              onClick={enviarReporteDirectivos}
+              disabled={envioEstado === "enviando" || soloLectura}
+              style={{ background: "#15a36b" }}
+            >
+              {envioEstado === "enviando" ? "Enviando…" : "Enviar reporte a directivos"}
+            </button>
+            {envioMsg && (
+              <span
+                style={{
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: envioEstado === "listo" ? "#15a36b" : envioEstado === "error" ? "#d23b3b" : "#5b6b86",
+                }}
+              >
+                {envioMsg}
+              </span>
+            )}
+          </div>
+          <p className="muted" style={{ marginTop: 10, fontSize: 12 }}>
+            El reporte se envía al Gerente de Suministros y al Director Financiero, con copia a la auxiliar de cartera.
+          </p>
+        </div>
+      )}
+
+      {estado === "listo" && cambios && <div className="cargar-ancho"><QueCambio c={cambios} /></div>}
     </AppShell>
+  );
+}
+
+// ---------------------------------------------------------
+// Historial de cargas: últimas 5 y nombre de quien cargó.
+// El nombre sale de la Trazabilidad (solo la puede leer el supervisor);
+// para los demás roles se muestra "Tú" si la cargó el usuario actual.
+// ---------------------------------------------------------
+async function getHistorialCargas() {
+  const { data: { session } } = await supabase.auth.getSession();
+  const yo = session?.user?.id || null;
+
+  const { data: cargas, error } = await supabase
+    .from("cargas")
+    .select("id, fecha_carga, nombre_archivo, usuario_id, total_documentos, cartera_total, pct_vencida")
+    .order("fecha_carga", { ascending: false })
+    .limit(5);
+  if (error) throw error;
+
+  const nombres = new Map();
+  try {
+    const { data: aud } = await supabase
+      .from("auditoria").select("usuario_id, usuario_nombre")
+      .eq("accion", "Cargó cartera").order("fecha", { ascending: false }).limit(50);
+    for (const a of aud || []) if (a.usuario_id && !nombres.has(a.usuario_id)) nombres.set(a.usuario_id, a.usuario_nombre);
+  } catch { /* sin permiso: se usa "Tú" / sin nombre */ }
+
+  return {
+    cargas: (cargas || []).map((c) => ({
+      ...c,
+      quien: c.usuario_id === yo ? "Tú" : nombres.get(c.usuario_id) || null,
+    })),
+  };
+}
+
+const hora = (f) => new Date(f).toLocaleTimeString("es-CO", { timeZone: "America/Bogota", hour: "numeric", minute: "2-digit" });
+const dia = (f) => new Date(f).toLocaleDateString("es-CO", { timeZone: "America/Bogota", weekday: "short", day: "numeric", month: "short" });
+
+function EstadoHoy({ h }) {
+  if (!h) return <div className="cargar-panel muted">Revisando la carga de hoy…</div>;
+  const ultima = h.cargas[0];
+  const hoy = ultima && +fechaBogota(ultima.fecha_carga) === +fechaBogota(new Date());
+  const deHoy = hoy ? h.cargas.filter((c) => +fechaBogota(c.fecha_carga) === +fechaBogota(new Date())).length : 0;
+
+  if (hoy) {
+    return (
+      <div className="cargar-panel estado-ok">
+        <CheckCircle2 size={22} />
+        <div>
+          <b>La cartera de hoy ya está cargada</b>
+          <p>
+            A las {hora(ultima.fecha_carga)}{ultima.quien ? ` · ${ultima.quien === "Tú" ? "la cargaste tú" : `por ${ultima.quien}`}` : ""}.
+            {deHoy > 1 && ` Hoy hay ${deHoy} cargas; el sistema usa la última.`}
+          </p>
+        </div>
+      </div>
+    );
+  }
+  return (
+    <div className="cargar-panel estado-pendiente">
+      <AlertTriangle size={22} />
+      <div>
+        <b>Aún no se ha cargado el Excel de hoy</b>
+        <p>
+          {ultima
+            ? `La última carga fue el ${dia(ultima.fecha_carga)} (${hora(ultima.fecha_carga)}). Plan diario y Meta del mes muestran esos datos.`
+            : "Todavía no hay ninguna carga en el sistema."}
+        </p>
+      </div>
+    </div>
+  );
+}
+
+function UltimasCargas({ h }) {
+  return (
+    <div className="cargar-panel cargar-historial">
+      <h3>Últimas cargas</h3>
+      {!h ? (
+        <p className="muted">Cargando…</p>
+      ) : h.error ? (
+        <p className="muted">No se pudo leer el historial.</p>
+      ) : h.cargas.length === 0 ? (
+        <p className="muted">Aún no hay cargas.</p>
+      ) : (
+        <table>
+          <thead>
+            <tr><th>Fecha</th><th className="num">Documentos</th><th className="num">Saldo total</th></tr>
+          </thead>
+          <tbody>
+            {h.cargas.map((c) => (
+              <tr key={c.id} title={c.nombre_archivo || ""}>
+                <td>
+                  <div className="hc-fecha">{dia(c.fecha_carga)} · {hora(c.fecha_carga)}</div>
+                  {c.quien && <div className="muted hc-quien">{c.quien}</div>}
+                </td>
+                <td className="num">{num(c.total_documentos)}</td>
+                <td className="num"><b>{millones(c.cartera_total)}</b></td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      )}
+    </div>
   );
 }
 
