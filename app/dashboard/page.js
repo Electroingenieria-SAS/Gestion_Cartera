@@ -28,6 +28,20 @@ const COL = {
 
 const DONUT_COL = { vigente: "#15a36b", vencida: "#ddbc00", dificil: "#d23b3b" };
 
+// Estilo común de las gráficas: ejes en gris pequeño y leyenda discreta.
+const EJE = { fontSize: 11, fill: "#5b6b86" };
+const LEYENDA = {
+  iconType: "circle", iconSize: 8, wrapperStyle: { fontSize: 12 },
+  formatter: (v) => <span style={{ color: "#5b6b86" }}>{v}</span>,
+};
+// "CARLOS ANDRÉS RAMÍREZ" -> "Carlos Ramírez": cabe en una línea del eje.
+function nombreCorto(v) {
+  const p = String(v || "").toLowerCase().split(/\s+/).filter(Boolean)
+    .map((w) => w.charAt(0).toUpperCase() + w.slice(1));
+  const corto = p.length > 2 ? `${p[0]} ${p[p.length - 2]}` : p.join(" ");
+  return corto.length > 18 ? corto.slice(0, 17) + "…" : corto;
+}
+
 const S = {
   panel: { background: "var(--blanco)", border: "1px solid var(--borde)", borderRadius: "var(--r-lg)", padding: "var(--sp-5)", boxShadow: "var(--sh-1)" },
   h3: { fontSize: 15, fontWeight: 700, color: "var(--texto)", marginBottom: "var(--sp-4)" },
@@ -266,14 +280,14 @@ export default function Dashboard() {
           <div className="dash-grid3">
             {/* 1. Distribución por días de mora */}
             <div style={S.panel}>
-              <h3 style={S.h3}>Distribución por días de mora</h3>
+              <h3 style={S.h3}>Distribución por días de mora (millones)</h3>
               <ResponsiveContainer width="100%" height={300}>
-                <BarChart data={data.distMora} margin={{ left: 0, right: 8, top: 20, bottom: 0 }}>
+                <BarChart data={data.distMora} margin={{ left: 0, right: 8, top: 22, bottom: 0 }}>
                   <CartesianGrid vertical={false} stroke="#eef2f8" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => "$" + v + " M"} />
+                  <XAxis dataKey="name" interval={0} tick={EJE} tickLine={false} axisLine={{ stroke: "#e3e9f4" }} tickFormatter={(v) => String(v).replace(" días", "")} />
+                  <YAxis width={44} tick={EJE} tickLine={false} axisLine={false} tickFormatter={(v) => "$" + num(v)} />
                   <Tooltip formatter={(v) => "$" + num(v) + " M"} />
-                  <Bar dataKey="valor" radius={[6, 6, 0, 0]} label={{ position: "top", fontSize: 11, fontWeight: 700, fill: "#0f1b33", formatter: (v) => "$" + num(v) + " M" }}>
+                  <Bar dataKey="valor" radius={[6, 6, 0, 0]} label={{ position: "top", fontSize: 11, fontWeight: 700, fill: "#0f1b33", formatter: (v) => num(v) }}>
                     {data.distMora.map((d) => <Cell key={d.cat} fill={COL[d.cat]} />)}
                   </Bar>
                 </BarChart>
@@ -285,11 +299,11 @@ export default function Dashboard() {
               <h3 style={S.h3}>Estado de cartera</h3>
               <ResponsiveContainer width="100%" height={280}>
                 <PieChart>
-                  <Pie data={data.donut} dataKey="value" nameKey="name" innerRadius={55} outerRadius={82} paddingAngle={3}
+                  <Pie data={data.donut} dataKey="value" nameKey="name" innerRadius={52} outerRadius={78} paddingAngle={3}
                     cx="50%" cy="45%"
                     label={({ cx, cy, midAngle, outerRadius, name, value }) => {
                       const RADIAN = Math.PI / 180;
-                      const r = outerRadius + 28;
+                      const r = outerRadius + 16;
                       const x = cx + r * Math.cos(-midAngle * RADIAN);
                       const y = cy + r * Math.sin(-midAngle * RADIAN);
                       const p = pct((value / donutTotal) * 100);
@@ -304,7 +318,7 @@ export default function Dashboard() {
                     {data.donut.map((d) => <Cell key={d.name} fill={d.color} />)}
                   </Pie>
                   <Tooltip formatter={(v) => millones(v)} />
-                  <Legend verticalAlign="bottom" />
+                  <Legend verticalAlign="bottom" {...LEYENDA} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -315,8 +329,8 @@ export default function Dashboard() {
               <ResponsiveContainer width="100%" height={300}>
                 <BarChart data={data.vend} layout="vertical" margin={{ left: 4, right: 12 }}>
                   <CartesianGrid horizontal={false} stroke="#eef2f8" />
-                  <XAxis type="number" tick={{ fontSize: 10 }} tickFormatter={(v) => "$" + v} />
-                  <YAxis type="category" dataKey="vendedor" width={110} tick={{ fontSize: 10 }} />
+                  <XAxis type="number" tick={EJE} tickLine={false} axisLine={{ stroke: "#e3e9f4" }} tickFormatter={(v) => "$" + num(v)} />
+                  <YAxis type="category" dataKey="vendedor" width={118} tick={EJE} tickLine={false} axisLine={false} interval={0} tickFormatter={nombreCorto} />
                   <Tooltip formatter={(v) => "$" + num(v) + " M"} />
                   <Bar dataKey="valor" fill="#00378a" radius={[0, 6, 6, 0]} />
                 </BarChart>
@@ -446,10 +460,10 @@ export default function Dashboard() {
               <ResponsiveContainer width="100%" height={300}>
                 <LineChart data={tend} margin={{ left: 10, right: 16 }}>
                   <CartesianGrid stroke="#eef2f8" />
-                  <XAxis dataKey="fecha" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} tickFormatter={(v) => "$" + v} />
+                  <XAxis dataKey="fecha" tick={EJE} tickLine={false} axisLine={{ stroke: "#e3e9f4" }} />
+                  <YAxis width={52} tick={EJE} tickLine={false} axisLine={false} tickFormatter={(v) => "$" + num(v)} />
                   <Tooltip formatter={(v) => "$" + num(v) + " M"} />
-                  <Legend />
+                  <Legend {...LEYENDA} />
                   <Line type="monotone" dataKey="Total" stroke="#00378a" strokeWidth={2.5} dot={{ r: 3 }} />
                   <Line type="monotone" dataKey="Vencida" stroke="#d23b3b" strokeWidth={2.5} dot={{ r: 3 }} />
                 </LineChart>
