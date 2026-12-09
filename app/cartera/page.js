@@ -185,7 +185,7 @@ export default function Cartera() {
         title="Ver ficha del cliente"
         className={`fila-click ${anidada ? "fila-anidada" : ""}`}
       >
-        <td>{anidada ? "" : d.nit}</td>
+        <td className="celda-nit" title={anidada ? undefined : d.nit}>{anidada ? "" : d.nit}</td>
         <td>{anidada ? <span className="muted">{d.numero_docto || "—"}</span> : <b style={{ color: "var(--azul)" }}>{d.nombre_cliente || "—"}</b>}</td>
         <td>{anidada ? "" : d.ciudad || "—"}</td>
         <td>{anidada ? "" : d.vendedor || "—"}</td>
@@ -260,9 +260,9 @@ export default function Cartera() {
           <div className="tabla-wrap">
             <table className="data tabla-cartera">
               <colgroup>
-                <col style={{ width: "8%" }} /><col style={{ width: "21%" }} />
+                <col style={{ width: "10%" }} /><col style={{ width: "20%" }} />
                 <col style={{ width: "9%" }} /><col style={{ width: "12%" }} />
-                <col style={{ width: "8%" }} /><col style={{ width: "10%" }} />
+                <col style={{ width: "7%" }} /><col style={{ width: "10%" }} />
                 <col style={{ width: "7%" }} /><col style={{ width: "12%" }} />
                 <col style={{ width: "13%" }} />
               </colgroup>
@@ -295,7 +295,7 @@ export default function Cartera() {
                         aria-expanded={Boolean(abiertos[g.nit])}
                         title={abiertos[g.nit] ? "Ocultar facturas" : "Ver facturas"}
                       >
-                        <td>{g.nit}</td>
+                        <td className="celda-nit" title={g.nit}>{g.nit}</td>
                         <td>
                           <span className="grupo-flecha">{abiertos[g.nit] ? "▾" : "▸"}</span>
                           <b style={{ color: "var(--azul)" }}>{g.nombre || "—"}</b>
