@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import FichaClienteModal from "../components/FichaClienteModal";
 import { getCargaActual } from "../../lib/cartera";
 import { pesos, num } from "../../lib/format";
 import { esVencida } from "../../lib/categorias";
@@ -11,6 +12,8 @@ export default function Clientes() {
   const [estado, setEstado] = useState("cargando");
   const [clientes, setClientes] = useState([]);
   const [busqueda, setBusqueda] = useState("");
+  const [fichaNit, setFichaNit] = useState(null); // cliente abierto en la ventana emergente
+  const cerrarFicha = useCallback(() => setFichaNit(null), []);
 
   useEffect(() => {
     (async () => {
@@ -85,7 +88,7 @@ export default function Clientes() {
                     <td className="celda-corta" title={c.vendedor || ""}>{c.vendedor || "—"}</td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{pesos(c.total)}</td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--rojo)", fontWeight: 700 }}>{pesos(c.vencido)}</td>
-                    <td style={{ textAlign: "right" }}><Link href={`/cliente/${encodeURIComponent(c.nit)}`} className="btn-mini">Ver ficha</Link></td>
+                    <td style={{ textAlign: "right" }}><button type="button" onClick={() => setFichaNit(c.nit)} className="btn-mini" style={{ border: 0, cursor: "pointer" }}>Ver ficha</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -100,6 +103,7 @@ export default function Clientes() {
   return (
     <AppShell active="clientes" titulo="Clientes" subtitulo="Listado de clientes de la cartera actual">
       {contenido}
+      {fichaNit && <FichaClienteModal nit={fichaNit} onClose={cerrarFicha} />}
     </AppShell>
   );
 }
