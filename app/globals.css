@@ -780,3 +780,32 @@ select:focus { border-color: var(--azul); box-shadow: var(--focus); outline: non
   .tabla-cartera col:nth-child(9) { width: 16% !important; }
   .tabla-cartera td:nth-child(9) { white-space: nowrap; }
 }
+
+/* ---------- Acuerdos: acciones en una sola línea ---------- */
+.acu-fila-acciones { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.acu-acciones { gap: 4px; }
+.acu-acciones button, .chip-ok, .chip-no, .chip-re, .chip-par {
+  background: var(--blanco); border: 1px solid var(--borde); padding: 5px 9px; font-size: 12px;
+  transition: background .15s ease, border-color .15s ease;
+}
+.chip-ok:hover { background: #eaf6ef; border-color: #c7e8d4; }
+.chip-no:hover { background: #fdeaea; border-color: #f6cccc; }
+.chip-re:hover { background: #eef4ff; border-color: #c9d6ee; }
+.chip-par:hover { background: #fff1e0; border-color: #f3d3a8; }
+.acu-historial {
+  display: inline-flex; align-items: center; gap: 2px; height: 28px; padding: 0 6px;
+  border: 1px solid transparent; border-radius: var(--r-sm); background: transparent; color: var(--azul); cursor: pointer;
+}
+.acu-historial:hover, .acu-historial.on { background: #eef4ff; border-color: #c9d6ee; }
+/* Acuerdos en tablet: fecha y valor sin partirse; las acciones bajan a dos líneas */
+@media (max-width: 1100px) {
+  .tabla-acuerdos th, .tabla-acuerdos td { padding-left: 6px; padding-right: 6px; }
+  .tabla-acuerdos col:nth-child(1) { width: 21% !important; }
+  .tabla-acuerdos col:nth-child(2) { width: 14% !important; }
+  .tabla-acuerdos col:nth-child(3) { width: 15% !important; }
+  .tabla-acuerdos col:nth-child(4) { width: 11% !important; }
+  .tabla-acuerdos col:nth-child(5) { width: 8% !important; }
+  .tabla-acuerdos col:nth-child(6) { width: 31% !important; }
+  .tabla-acuerdos td:nth-child(2), .tabla-acuerdos td:nth-child(3) { overflow-wrap: normal; word-wrap: normal; }
+  .tabla-acuerdos .acu-acciones button { padding: 4px 7px; font-size: 11.5px; }
+}

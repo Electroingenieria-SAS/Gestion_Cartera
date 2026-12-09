@@ -7,7 +7,7 @@ import { supabase } from "../../lib/supabase";
 import { getPerfil, esSoloLectura } from "../../lib/auth";
 import { pesos, num } from "../../lib/format";
 import { exportarExcelEstilizado, hoyISO } from "../../lib/exportar";
-import { Handshake, ChevronUp, ChevronDown } from "lucide-react";
+import { Handshake, ChevronUp, ChevronDown, History } from "lucide-react";
 import { sugerirEstados } from "../../lib/acuerdosSugeridos";
 
 const ESTADO_COLOR = {
@@ -268,11 +268,11 @@ export default function Acuerdos() {
 
         <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="tabla-wrap">
-            <table className="data">
+            <table className="data tabla-acuerdos">
               <colgroup>
-                <col style={{ width: "22%" }} /><col style={{ width: "13%" }} />
-                <col style={{ width: "12%" }} /><col style={{ width: "13%" }} />
-                <col style={{ width: "15%" }} /><col style={{ width: "25%" }} />
+                <col style={{ width: "20%" }} /><col style={{ width: "11%" }} />
+                <col style={{ width: "11%" }} /><col style={{ width: "10%" }} />
+                <col style={{ width: "9%" }} /><col style={{ width: "39%" }} />
               </colgroup>
               <thead>
                 <tr>
@@ -345,7 +345,7 @@ export default function Acuerdos() {
                         </td>
 
                         <td>
-                          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                          <div className="acu-fila-acciones">
                             {soloLectura ? (
                               <span className="muted">—</span>
                             ) : esReprogActivo ? (
@@ -382,7 +382,7 @@ export default function Acuerdos() {
                                 </button>
                               </>
                             ) : a.estado === "Pendiente" ? (
-                              <div>
+                              <div style={{ minWidth: 0 }}>
                                 {sugeridos[a.id] && <Sugerencia s={sugeridos[a.id]} valor={a.valor_comprometido} />}
                                 <div className="acu-acciones">
                                   <button onClick={() => cambiarEstado(a.id, "Cumplido")} className="chip-ok">Cumplido</button>
@@ -397,15 +397,13 @@ export default function Acuerdos() {
 
                             <button
                               onClick={() => alternarHistorial(a.id)}
-                              title="Ver la línea de tiempo de este acuerdo"
-                              style={{
-                                background: "transparent", border: "none", cursor: "pointer",
-                                color: "var(--azul)", fontSize: 12, fontWeight: 600, padding: "4px 2px",
-                              }}
+                              title={abierto === a.id ? "Ocultar trazabilidad" : "Ver la línea de tiempo de este acuerdo"}
+                              aria-label={abierto === a.id ? "Ocultar trazabilidad" : "Ver trazabilidad"}
+                              aria-expanded={abierto === a.id}
+                              className={`acu-historial${abierto === a.id ? " on" : ""}`}
                             >
-                              {abierto === a.id
-                                ? <><ChevronUp size={13} style={{ verticalAlign: "-2px" }} /> ocultar</>
-                                : <><ChevronDown size={13} style={{ verticalAlign: "-2px" }} /> trazabilidad</>}
+                              <History size={15} />
+                              {abierto === a.id ? <ChevronUp size={12} /> : <ChevronDown size={12} />}
                             </button>
                           </div>
                         </td>
