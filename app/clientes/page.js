@@ -1,8 +1,9 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import PanelFicha from "../components/PanelFicha";
 import { getCargaActual } from "../../lib/cartera";
 import { pesos, num } from "../../lib/format";
 import { esVencida } from "../../lib/categorias";
@@ -11,6 +12,10 @@ export default function Clientes() {
   const [estado, setEstado] = useState("cargando");
   const [clientes, setClientes] = useState([]);
   const [busqueda, setBusqueda] = useState("");
+  // Ficha abierta en el panel lateral; la lista no se desmonta, así que búsqueda y scroll se conservan.
+  const [abierto, setAbierto] = useState(null);      // { nit, nombre } | null
+  const [ultimoNit, setUltimoNit] = useState(null);  // resalta la fila revisada al cerrar
+  const cerrarFicha = useCallback(() => setAbierto(null), []);
 
   useEffect(() => {
     (async () => {
@@ -79,13 +84,13 @@ export default function Clientes() {
               </thead>
               <tbody>
                 {filtrados.slice(0, 500).map((c) => (
-                  <tr key={c.nit}>
+                  <tr key={c.nit} className={c.nit === ultimoNit ? "fila-activa" : undefined}>
                     <td><b>{c.nombre || "—"}</b><br /><span className="muted">{c.nit}</span></td>
                     <td>{c.ciudad || "—"}</td>
                     <td className="celda-corta" title={c.vendedor || ""}>{c.vendedor || "—"}</td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap" }}>{pesos(c.total)}</td>
                     <td style={{ textAlign: "right", whiteSpace: "nowrap", color: "var(--rojo)", fontWeight: 700 }}>{pesos(c.vencido)}</td>
-                    <td style={{ textAlign: "right" }}><Link href={`/cliente/${encodeURIComponent(c.nit)}`} className="btn-mini">Ver ficha</Link></td>
+                    <td style={{ textAlign: "right" }}><button type="button" className="btn-mini" onClick={() => { setAbierto({ nit: c.nit, nombre: c.nombre }); setUltimoNit(c.nit); }}>Ver ficha</button></td>
                   </tr>
                 ))}
               </tbody>
@@ -100,6 +105,7 @@ export default function Clientes() {
   return (
     <AppShell active="clientes" titulo="Clientes" subtitulo="Listado de clientes de la cartera actual">
       {contenido}
+      {abierto && <PanelFicha nit={abierto.nit} nombreInicial={abierto.nombre} onCerrar={cerrarFicha} />}
     </AppShell>
   );
 }
