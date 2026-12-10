@@ -21,6 +21,7 @@ import {
 } from "lucide-react";
 import { esVencida } from "../../../lib/categorias";
 import { resumirCliente } from "../../../lib/resumenCliente";
+import { abrirEnPestana } from "../../../lib/abrirPestana";
 
 // Convierte la fecha cruda de Siesa (20260703) a formato legible (03/07/2026).
 function fmtFechaSiesa(v) {
@@ -220,16 +221,17 @@ export default function FichaCliente() {
     const marcador = "/gestiones-adjuntos/";
     const idx = url.indexOf(marcador);
     if (idx !== -1) ruta = url.substring(idx + marcador.length);
-    const { data, error } = await supabase.storage.from("gestiones-adjuntos").createSignedUrl(ruta, 3600);
-    if (data?.signedUrl) window.open(data.signedUrl, "_blank");
-    else setAviso({ tipo: "error", txt: "No se pudo obtener el archivo. Verifica que existe en Storage." });
+    const ok = await abrirEnPestana(async () => {
+      const { data } = await supabase.storage.from("gestiones-adjuntos").createSignedUrl(ruta, 3600);
+      return data?.signedUrl;
+    });
+    if (!ok) setAviso({ tipo: "error", txt: "No se pudo obtener el archivo. Verifica que existe en Storage." });
   }
 
   // Abrir un soporte del expediente jurídico (enlace firmado, bucket privado)
   async function abrirSoporte(ruta) {
-    const url = await urlFirmadaSoporte(ruta);
-    if (url) window.open(url, "_blank");
-    else setAviso({ tipo: "error", txt: "No se pudo abrir el soporte." });
+    const ok = await abrirEnPestana(() => urlFirmadaSoporte(ruta));
+    if (!ok) setAviso({ tipo: "error", txt: "No se pudo abrir el soporte." });
   }
 
   // Iniciar edición de una gestión (solo supervisor)

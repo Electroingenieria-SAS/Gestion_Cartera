@@ -183,7 +183,7 @@ export default function Prediccion() {
 
         <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="tabla-wrap">
-            <table className="data">
+            <table className="data tabla-ancha">
               <colgroup>
                 <col style={{ width: "22%" }} /><col style={{ width: "12%" }} />
                 <col style={{ width: "12%" }} /><col style={{ width: "7%" }} />
@@ -210,7 +210,7 @@ export default function Prediccion() {
                         {f.etapa.label}
                       </span>
                     </td>
-                    <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700 }}>{pesos(f.vencido)}</td>
+                    <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700, whiteSpace: "nowrap" }}>{pesos(f.vencido)}</td>
                     <td style={{ textAlign: "right" }}>{f.dias}d{f.plazo ? <><br /><span className="muted">plazo {parseInt(f.plazo, 10)}</span></> : null}</td>
                     <td>
                       <div className="prob-row">

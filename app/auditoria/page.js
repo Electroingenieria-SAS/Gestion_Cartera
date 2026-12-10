@@ -7,6 +7,7 @@ import { supabase } from "../../lib/supabase";
 import { pesos, num } from "../../lib/format";
 import { exportarExcelEstilizado, hoyISO } from "../../lib/exportar";
 import { History, Image as ImageIcon, Paperclip, ChevronUp, ChevronDown } from "lucide-react";
+import { abrirEnPestana } from "../../lib/abrirPestana";
 
 // Supabase entrega máximo 1.000 filas por consulta.
 // Esta función pide página por página hasta traer TODO el historial.
@@ -209,8 +210,10 @@ export default function Trazabilidad() {
     const marcador = "/gestiones-adjuntos/";
     const idx = url.indexOf(marcador);
     if (idx !== -1) ruta = url.substring(idx + marcador.length);
-    const { data } = await supabase.storage.from("gestiones-adjuntos").createSignedUrl(ruta, 3600);
-    if (data?.signedUrl) window.open(data.signedUrl, "_blank");
+    await abrirEnPestana(async () => {
+      const { data } = await supabase.storage.from("gestiones-adjuntos").createSignedUrl(ruta, 3600);
+      return data?.signedUrl;
+    });
   }
 
   const conteoGest = registros.filter((r) => r.esGestion).length;

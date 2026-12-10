@@ -301,7 +301,7 @@ export default function PlanDiario() {
 
         <div className="panel" style={{ padding: 0, overflow: "hidden" }}>
           <div className="tabla-wrap">
-            <table className="data">
+            <table className="data tabla-ancha">
               <colgroup>
                 <col style={{ width: "4%" }} /><col style={{ width: "32%" }} />
                 <col style={{ width: "12%" }} /><col style={{ width: "13%" }} />
@@ -338,9 +338,9 @@ export default function PlanDiario() {
                         {f.etapa.label}
                       </span>
                     </td>
-                    <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700 }}>{pesos(f.vencido)}</td>
+                    <td style={{ textAlign: "right", color: "var(--rojo)", fontWeight: 700, whiteSpace: "nowrap" }}>{pesos(f.vencido)}</td>
                     <td style={{ textAlign: "right" }}>{f.dias}</td>
-                    <td>{f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : <span className="muted">Nunca</span>}</td>
+                    <td style={{ whiteSpace: "nowrap" }}>{f.ultima ? new Date(f.ultima).toLocaleDateString("es-CO") : <span className="muted">Nunca</span>}</td>
                     <td><span className="pill" style={{ background: f.prio.color + "22", color: f.prio.color }}>{f.prio.label}</span></td>
                     <td><Link href={`/cliente/${encodeURIComponent(f.nit)}`} className="btn-mini">Gestionar</Link></td>
                   </tr>
