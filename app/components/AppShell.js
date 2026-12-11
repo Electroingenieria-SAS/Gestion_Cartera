@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import Link from "next/link";
 import Image from "next/image";
 import { supabase } from "../../lib/supabase";
 import { getAlertas } from "../../lib/alertas";
+import { inicioDelRol, recordarModulo } from "../../lib/navegacion";
+import BuscadorClientes from "./BuscadorClientes";
 import {
   LayoutDashboard,
   Upload,
@@ -56,8 +58,11 @@ const NAV = [
 ];
 
 // Estructura común (sidebar lateral + título de página) para todas las páginas internas.
-export default function AppShell({ active, titulo, subtitulo, children }) {
+// `ficha`: la página es la ficha de un cliente (no es un módulo del menú; `active`
+// marca el módulo desde el que se llegó y no se recuerda como último módulo).
+export default function AppShell({ active, titulo, subtitulo, children, ficha = false }) {
   const router = useRouter();
+  const pathname = usePathname();
   const [cargando, setCargando] = useState(true);
   const [perfil, setPerfil] = useState(null);
   const [alertas, setAlertas] = useState(0);
@@ -106,6 +111,13 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
     return () => { activo = false; };
   }, []);
 
+  // Recuerda el módulo abierto para que la ficha del cliente sepa a dónde volver.
+  useEffect(() => {
+    if (!ficha && pathname && NAV.some((n) => n.id === active && n.href === pathname)) {
+      recordarModulo(active, pathname);
+    }
+  }, [active, pathname, ficha]);
+
   async function salir() {
     await supabase.auth.signOut();
     router.replace("/login");
@@ -122,7 +134,7 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
   return (
     <div className={`app-shell ${menuOculto ? "menu-oculto" : ""}`}>
       <aside className="sidebar">
-        <Link href="/dashboard" className="sidebar-brand" aria-label="Inicio">
+        <Link href={esJuridico ? inicioDelRol(perfil.rol).href : "/dashboard"} className="sidebar-brand" aria-label="Inicio">
           <Image src="/simbolo-ei.png" alt="ei" width={27} height={39} priority />
           <span><strong>Gestión</strong><small>de cartera</small></span>
         </Link>
@@ -174,6 +186,7 @@ export default function AppShell({ active, titulo, subtitulo, children }) {
             <h1 className="app-title">{titulo}</h1>
             <p className="app-date">{subtitulo}</p>
           </div>
+          {!esJuridico && <BuscadorClientes />}
           {!esJuridico && (
             <Link href="/alertas" className="bell" aria-label="Alertas">
               <Bell size={20} strokeWidth={2} />

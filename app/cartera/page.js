@@ -4,6 +4,7 @@ import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import FiltroMultiple from "../components/FiltroMultiple";
 import { getCargaActual } from "../../lib/cartera";
 import { CATEGORIAS, esVencida } from "../../lib/categorias";
@@ -27,13 +28,13 @@ const MAX_FILAS = 500;
 export default function Cartera() {
   const [estado, setEstado] = useState("cargando");
   const [docs, setDocs] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
-  const [selVendedores, setSelVendedores] = useState([]); // vacío = todos
-  const [selCiudades, setSelCiudades] = useState([]); // vacío = todos
-  const [selRangos, setSelRangos] = useState([]); // vacío = todos
-  const [vista, setVista] = useState("clientes"); // "clientes" | "facturas"
-  const [orden, setOrden] = useState({ campo: "saldo", dir: "desc" }); // campo: "saldo" | "dias"
-  const [abiertos, setAbiertos] = useState({}); // NIT -> true cuando el grupo está desplegado
+  const [busqueda, setBusqueda] = useEstadoGuardado("cartera.busqueda", "");
+  const [selVendedores, setSelVendedores] = useEstadoGuardado("cartera.selVendedores", []); // vacío = todos
+  const [selCiudades, setSelCiudades] = useEstadoGuardado("cartera.selCiudades", []); // vacío = todos
+  const [selRangos, setSelRangos] = useEstadoGuardado("cartera.selRangos", []); // vacío = todos
+  const [vista, setVista] = useEstadoGuardado("cartera.vista", "clientes"); // "clientes" | "facturas"
+  const [orden, setOrden] = useEstadoGuardado("cartera.orden", { campo: "saldo", dir: "desc" }); // campo: "saldo" | "dias"
+  const [abiertos, setAbiertos] = useEstadoGuardado("cartera.abiertos", {}); // NIT -> true cuando el grupo está desplegado
   const [enviando, setEnviando] = useState(false);
   const [envioMsg, setEnvioMsg] = useState(null);
 

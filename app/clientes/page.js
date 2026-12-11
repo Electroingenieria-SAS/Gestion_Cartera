@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import FichaClienteModal from "../components/FichaClienteModal";
 import { getCargaActual } from "../../lib/cartera";
 import { pesos, num } from "../../lib/format";
@@ -11,7 +12,7 @@ import { esVencida } from "../../lib/categorias";
 export default function Clientes() {
   const [estado, setEstado] = useState("cargando");
   const [clientes, setClientes] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoGuardado("clientes.busqueda", "");
   const [fichaNit, setFichaNit] = useState(null); // cliente abierto en la ventana emergente
   const cerrarFicha = useCallback(() => setFichaNit(null), []);
 

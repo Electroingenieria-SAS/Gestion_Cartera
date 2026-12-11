@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import { getNitsEnJuridico } from "../../lib/juridico";
 import { calcularMetaMes, calcularRitmo, GRUPOS } from "../../lib/metaMes";
 import { getCargas, mesesDisponibles, elegirCargas, getDocsCarga, mesDe } from "../../lib/metaMesDatos";
@@ -96,9 +97,9 @@ export default function MetaDelMes() {
   const [mes, setMes] = useState(null);
   const [res, setRes] = useState(null);
   const [usadas, setUsadas] = useState(null);
-  const [vista, setVista] = useState("clientes");
-  const [busqueda, setBusqueda] = useState("");
-  const [grupo, setGrupo] = useState("todos");
+  const [vista, setVista] = useEstadoGuardado("meta.vista", "clientes");
+  const [busqueda, setBusqueda] = useEstadoGuardado("meta.busqueda", "");
+  const [grupo, setGrupo] = useEstadoGuardado("meta.grupo", "todos");
 
   useEffect(() => {
     getCargas()

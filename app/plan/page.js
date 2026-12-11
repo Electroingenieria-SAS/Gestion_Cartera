@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import { getCargaActual } from "../../lib/cartera";
 import { supabase } from "../../lib/supabase";
 import { calcularScore, nivelPrioridad } from "../../lib/scoring";
@@ -36,12 +37,12 @@ function Th({ col, orden, setOrden, align = "left", children }) {
 export default function PlanDiario() {
   const [estado, setEstado] = useState("cargando");
   const [lista, setLista] = useState([]);
-  const [verTodos, setVerTodos] = useState(false);
-  const [etapaSel, setEtapaSel] = useState(null);
-  const [busqueda, setBusqueda] = useState("");
-  const [filtroValor, setFiltroValor] = useState("");
-  const [orden, setOrden] = useState({ col: "prio", dir: "desc" });
-  const [verOcultos, setVerOcultos] = useState(false);
+  const [verTodos, setVerTodos] = useEstadoGuardado("plan.verTodos", false);
+  const [etapaSel, setEtapaSel] = useEstadoGuardado("plan.etapaSel", null);
+  const [busqueda, setBusqueda] = useEstadoGuardado("plan.busqueda", "");
+  const [filtroValor, setFiltroValor] = useEstadoGuardado("plan.filtroValor", "");
+  const [orden, setOrden] = useEstadoGuardado("plan.orden", { col: "prio", dir: "desc" });
+  const [verOcultos, setVerOcultos] = useEstadoGuardado("plan.verOcultos", false);
   const [ocultosSet, setOcultosSet] = useState(new Set());
 
   useEffect(() => {
