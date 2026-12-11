@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import { getBandejaJuridica } from "../../lib/juridico";
 import { pesos } from "../../lib/format";
 import { exportarExcelEstilizado, exportarPDF, hoyISO } from "../../lib/exportar";
@@ -13,7 +14,7 @@ import { Scale } from "lucide-react";
 export default function BandejaJuridica() {
   const [estado, setEstado] = useState("cargando");
   const [lista, setLista] = useState([]);
-  const [busqueda, setBusqueda] = useState("");
+  const [busqueda, setBusqueda] = useEstadoGuardado("juridico.busqueda", "");
 
   useEffect(() => {
     (async () => {

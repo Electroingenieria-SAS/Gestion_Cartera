@@ -3,6 +3,7 @@
 import { Fragment, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import AppShell from "../components/AppShell";
+import { useEstadoGuardado } from "../../lib/navegacion";
 import { supabase } from "../../lib/supabase";
 import { getPerfil, esSoloLectura } from "../../lib/auth";
 import { pesos, num } from "../../lib/format";
@@ -41,8 +42,8 @@ function fechaHora(v) {
 export default function Acuerdos() {
   const [estado, setEstado] = useState("cargando");
   const [acuerdos, setAcuerdos] = useState([]);
-  const [filtro, setFiltro] = useState("Pendiente");
-  const [busqueda, setBusqueda] = useState("");
+  const [filtro, setFiltro] = useEstadoGuardado("acuerdos.filtro", "Pendiente");
+  const [busqueda, setBusqueda] = useEstadoGuardado("acuerdos.busqueda", "");
   const [soloLectura, setSoloLectura] = useState(false);
 
   // Estado para reprogramar: { id, fecha }

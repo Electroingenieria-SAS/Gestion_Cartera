@@ -22,6 +22,7 @@ import {
 import { esVencida } from "../../../lib/categorias";
 import { resumirCliente } from "../../../lib/resumenCliente";
 import { abrirEnPestana } from "../../../lib/abrirPestana";
+import { useModuloOrigen } from "../../../lib/navegacion";
 
 // Convierte la fecha cruda de Siesa (20260703) a formato legible (03/07/2026).
 function fmtFechaSiesa(v) {
@@ -53,6 +54,8 @@ export default function FichaCliente() {
   const [verFacturas, setVerFacturas] = useState(false);
   const [usuario, setUsuario] = useState({ id: null, nombre: "", rol: "consulta" });
   const soloLectura = usuario.rol === "consulta";
+  // Módulo desde el que se abrió la ficha: el menú lo marca y "Volver" lleva allí.
+  const origen = useModuloOrigen(usuario.rol);
 
   // Cobro jurídico
   const [cobroJuridico, setCobroJuridico] = useState(false);
@@ -338,7 +341,7 @@ export default function FichaCliente() {
   }
 
   if (estado === "cargando") {
-    return <AppShell active="plan" titulo="Cliente" subtitulo=""><p className="muted">Cargando ficha…</p></AppShell>;
+    return <AppShell ficha active={origen.id} titulo="Cliente" subtitulo=""><p className="muted">Cargando ficha…</p></AppShell>;
   }
 
   const ultimoMovJur = histJuridico[0] || null;
@@ -346,8 +349,8 @@ export default function FichaCliente() {
   const sinDatos = !resumen || resumen.documentos === 0;
 
   return (
-    <AppShell active="plan" titulo={resumen?.nombre || nit} subtitulo={`NIT ${nit}`}>
-      <Link href="/plan" className="volver">← Volver al plan diario</Link>
+    <AppShell ficha active={origen.id} titulo={resumen?.nombre || nit} subtitulo={`NIT ${nit}`}>
+      <Link href={origen.href} className="volver">← Volver {origen.nombre}</Link>
 
       {/* Banner "En seguro" visible si el cliente está marcado */}
       {enSeguro && (
